@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
+<script>if(location.hostname==="bebesync.github.io"){location.replace("https://bebesync.app/admin.html"+location.hash)}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -145,11 +146,11 @@ function load(){
     ROWS=s.docs.map(function(d){var x=d.data();x.fid=d.id;return x});redraw(H);if(!window._seenSet){window._seenSet=1;setTimeout(function(){try{localStorage.setItem('bbAdminSeen',String(Date.now()))}catch(e){}},1500)}})
   .catch(function(e){$('app').style.display='none';$('login').style.display='block';$('msg').textContent='אין הרשאה או שאין חיבור ('+(e.code||'error')+')'});
 }
-var INAPP=/(WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|GSA\/|; wv\))/i.test(navigator.userAgent);
+var INAPP=/(WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|GSA\/|; wv\))/i.test(navigator.userAgent)||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone);
 if(INAPP){$('msg').textContent='נראה שהדף פתוח בתוך אפליקציה (ווטסאפ וכד\'). גוגל לא מאפשרת כניסה משם. יש לפתוח את הקישור בספארי או בכרום (תפריט ⋯ ואז "פתיחה בדפדפן").'}
 getRedirectResult(auth).catch(function(e){$('msg').textContent='ההתחברות נכשלה ('+(e.code||'error')+')'});
 var busy=false;
-$('gbtn').onclick=function(){if(busy)return;busy=true;setTimeout(function(){busy=false},4000);if(!INAPP)$('msg').textContent='';
+$('gbtn').onclick=function(){if(busy||INAPP)return;busy=true;setTimeout(function(){busy=false},4000);if(!INAPP)$('msg').textContent='';
   /* v35: popup first. On iPhone Safari the redirect flow loses its result (the browser blocks the
      sign-in page from handing it back), so the page just returned to this card. Popup works from a tap.
      Redirect is only the fallback when the browser blocks the popup. */
