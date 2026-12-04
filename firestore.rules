@@ -1,0 +1,242 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(fid) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/families/$(fid)).data.members;
+    }
+
+
+    // ---- Trial / paid lock (v37). ON: Batia asked for the app to close after the 5-day trial. ----
+    // Two-key switch: this function AND window.BB_LOCK_ENABLED in app-config.js must both
+    // be turned on. Do not switch on before a real way to pay exists and Batia says go.
+    function lockOn() {
+      return true;
+    }
+
+    // Families that must never be locked (Batia's family and Gal's family).
+    function exemptFam(fid) {
+      return fid in ['ABWRTHKA3G', 'CMSSJYQT69'];
+    }
+
+    // The admin is one verified Google account, nobody else.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'batiashelly@gmail.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Trial length is 5 days, counted from the family's creation.
+    function trialMs() {
+      return 5 * 24 * 60 * 60 * 1000;
+    }
+
+    function acctPath(fid) {
+      return /databases/$(database)/documents/accounts/$(fid);
+    }
+
+    // Is this family allowed to use the app right now? Always true while the lock is off.
+    function openFam(fid) {
+      return !lockOn()
+        || exemptFam(fid)
+        || (exists(acctPath(fid))
+            && (get(acctPath(fid)).data.status == 'exempt'
+                || (get(acctPath(fid)).data.status == 'paid'
+                    && get(acctPath(fid)).data.paidUntil > request.time.toMillis())
+                || (get(acctPath(fid)).data.status == 'trial'
+                    && request.time.toMillis() < get(acctPath(fid)).data.trialStart + trialMs())))
+        || (!exists(acctPath(fid))
+            && request.time.toMillis() < get(/databases/$(database)/documents/families/$(fid)).data.createdAt + trialMs());
+    }
+
+    function validAcctCore(d) {
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.phone is string && d.phone.size() >= 7 && d.phone.size() <= 20;
+    }
+
+    function validBaby(b) {
+      return b.keys().hasOnly(['at', 'name', 'gender', 'birth', 'allergies', 'notes', 'place'])
+        && b.at is number
+        && b.name is string && b.name.size() <= 60
+        && b.gender is string && b.gender.size() <= 10
+        && b.birth is string && b.birth.size() <= 10
+        && b.allergies is string && b.allergies.size() <= 200
+        && b.notes is string && b.notes.size() <= 300
+        && b.place is string && b.place.size() <= 80;
+    }
+
+    // A family is a private space. Its ID is a long random code.
+    // Only members can read the family document or the baby profile.
+    // Nobody can list families.
+    match /families/{fid} {
+      allow list: if false;
+      allow get: if isMember(fid);
+
+      // New family: the creator is the only member. No baby data at creation.
+      allow create: if signedIn()
+        && fid.size() >= 10 && fid.size() <= 40
+        && request.resource.data.keys().hasOnly(['members', 'names', 'createdAt'])
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.names.keys() == [request.auth.uid]
+        && request.resource.data.names[request.auth.uid] is string
+        && request.resource.data.names[request.auth.uid].size() <= 40
+        && request.resource.data.createdAt is number;
+
+      // Join (blind update, the joiner never reads the document): a signed-in
+      // person who knows the code may add only themselves and set only their own
+      // display name. Members may also rename themselves, and may remove a
+      // legacy 'baby' field left in the family document (moved to the private subdocument).
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'names'])
+          && request.resource.data.members.size() == resource.data.members.size() + 1
+          && request.resource.data.members.size() <= 20
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.auth.uid in request.resource.data.members
+          && !(request.auth.uid in resource.data.members)
+          && request.resource.data.names.diff(resource.data.names).addedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.names.diff(resource.data.names).changedKeys().size() == 0
+          && request.resource.data.names.diff(resource.data.names).removedKeys().size() == 0
+          && request.resource.data.names[request.auth.uid] is string
+          && request.resource.data.names[request.auth.uid].size() <= 40)
+        || (isMember(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['names'])
+          && request.resource.data.members == resource.data.members
+          && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.names.diff(resource.data.names).removedKeys().size() == 0
+          && request.resource.data.names[request.auth.uid] is string
+          && request.resource.data.names[request.auth.uid].size() <= 40)
+        || (isMember(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['baby'])
+          && !('baby' in request.resource.data))
+      );
+
+      allow delete: if false;
+
+      // Baby profile (name, birth date, allergies, notes): members only.
+      match /private/{doc} {
+        allow read: if isMember(fid) && openFam(fid);
+        allow create, update: if isMember(fid) && openFam(fid)
+          && doc == 'baby'
+          && validBaby(request.resource.data);
+        allow delete: if false;
+      }
+
+      // Activity log: feeding, sleep, diapers, car/daycare updates, milestone dates.
+      match /events/{eid} {
+        allow read, delete: if isMember(fid) && openFam(fid);
+        allow create, update: if isMember(fid) && openFam(fid)
+          && request.resource.data.keys().hasOnly(['type', 'text', 'by', 'uid', 'at', 'mkey', 'mid', 'mt', 'date', 'extra'])
+          && request.resource.data.type is string && request.resource.data.type.size() <= 20
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.by is string && request.resource.data.by.size() <= 40
+          && request.resource.data.at is number
+          && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 500))
+          && (!('mt' in request.resource.data) || (request.resource.data.mt is string && request.resource.data.mt.size() <= 120))
+          && (!('mkey' in request.resource.data) || (request.resource.data.mkey is string && request.resource.data.mkey.size() <= 40))
+          && (!('mid' in request.resource.data) || request.resource.data.mid is number)
+          && (!('date' in request.resource.data) || (request.resource.data.date is string && request.resource.data.date.size() <= 10))
+          && (!('extra' in request.resource.data) || (request.resource.data.extra is string && request.resource.data.extra.size() <= 200));
+      }
+
+
+      // Push notification subscriptions: one document per member device (id = the member's own uid).
+      // Members can read them (the relay reads them with the caller's own token); only the owner writes.
+      match /push/{puid} {
+        allow read: if isMember(fid);
+        allow create, update: if isMember(fid)
+          && puid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['sub', 'lang', 'at'])
+          && request.resource.data.sub is string && request.resource.data.sub.size() <= 1500
+          && request.resource.data.lang is string && request.resource.data.lang.size() <= 5
+          && request.resource.data.at is number;
+        allow delete: if isMember(fid) && puid == request.auth.uid;
+      }
+
+      // Milestones: done or not, with a date.
+      match /milestones/{mid} {
+        allow read, delete: if isMember(fid) && openFam(fid);
+        allow create, update: if isMember(fid) && openFam(fid)
+          && request.resource.data.keys().hasOnly(['t', 'd', 'date', 'by', 'at'])
+          && request.resource.data.d is bool
+          && request.resource.data.date is string && request.resource.data.date.size() <= 10
+          && request.resource.data.by is string && request.resource.data.by.size() <= 40
+          && request.resource.data.at is number
+          && (!('t' in request.resource.data) || (request.resource.data.t is string && request.resource.data.t.size() <= 120));
+      }
+    }
+
+
+    // Registration record: one per family. Members create it and can fix their own
+    // name/phone. Only the admin can change status or paid date. Nobody can list it
+    // except the admin. No baby data lives here.
+    match /accounts/{fid} {
+      allow get: if isMember(fid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isMember(fid)
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'consentAt', 'privacyV', 'trialStart', 'status'])
+        && validAcctCore(request.resource.data)
+        && request.resource.data.status == 'trial'
+        && request.resource.data.consentAt is number
+        && request.resource.data.privacyV is string && request.resource.data.privacyV.size() <= 12
+        && request.resource.data.trialStart == get(/databases/$(database)/documents/families/$(fid)).data.createdAt;
+
+      allow update: if (isMember(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+          && validAcctCore(request.resource.data))
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidUntil', 'paidAt', 'note'])
+          && request.resource.data.status in ['trial', 'paid', 'exempt']
+          && (!('paidUntil' in request.resource.data) || request.resource.data.paidUntil is number)
+          && (!('paidAt' in request.resource.data) || request.resource.data.paidAt is number)
+          && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 200)));
+
+      allow delete: if isAdmin();
+    }
+
+    // Signup signal: one tiny document per completed registration form. It holds only a
+    // timestamp under a random id. No name, phone, family code or user id. Anyone may read
+    // it (so a counter can run with no login). Signed-in users may add one; nobody can
+    // change or delete.
+    match /signups/{sid} {
+      allow get, list: if true;
+      allow create: if signedIn()
+        && sid.size() >= 10 && sid.size() <= 30
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at is number;
+      allow update, delete: if false;
+    }
+
+    // Product of the week: one public document, written only by the admin.
+    // Image is a small JPEG data URL or an https URL. Link must be https.
+    function validPromo(d) {
+      return d.keys().hasOnly(['title', 'img', 'regular', 'sale', 'link', 'endAt', 'updatedAt'])
+        && d.keys().hasAll(['title', 'regular', 'sale', 'link', 'endAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+        && d.regular is string && d.regular.size() > 0 && d.regular.size() <= 20
+        && d.sale is string && d.sale.size() > 0 && d.sale.size() <= 20
+        && d.link is string && d.link.size() <= 600 && d.link.size() > 8 && d.link[0:8] == 'https://'
+        && d.endAt is number
+        && (!('updatedAt' in d) || d.updatedAt is number)
+        && (!('img' in d) || (d.img is string && d.img.size() <= 200000 && d.img.size() > 24
+            && (d.img[0:8] == 'https://' || d.img[0:23] == 'data:image/jpeg;base64,')));
+    }
+
+    match /promo/{pid} {
+      allow get: if pid == 'current';
+      allow list: if false;
+      allow create, update: if isAdmin() && pid == 'current' && validPromo(request.resource.data);
+      allow delete: if isAdmin() && pid == 'current';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

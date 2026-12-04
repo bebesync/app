@@ -1,0 +1,38 @@
+/* BébéSync car reminder: ?action=car_exit confirm prompt + Shortcuts setup guide. Stores nothing, collects nothing. */
+(function(){
+var L={
+he:{dir:'rtl',ask:'הוצאת את התינוק מהרכב?',yes:'כן, יצאנו מהרכב',no:'עוד לא',btn:'💡 תזכורת כשיוצאים מהרכב',gt:'תזכורת בניתוק מהרכב',note:'תזכורת עזר בלבד, לא מערכת בטיחות.',
+steps:['באייפון: קיצורי דרך ← אוטומציה ← Bluetooth.','בחרי את הרכב, "מנותק" ו"הרץ מיד".','הוסיפי "הצג התראה" עם הטקסט: "אל תשכחי לסמן באפליקציה אם הילד הגיע"'],
+opt:'',copy:'העתקת הקישור',copied:'הועתק',close:'סגירה'},
+en:{dir:'ltr',ask:'Did you take the baby out of the car?',yes:'Yes, we left the car',no:'Not yet',btn:'💡 Reminder when leaving the car',gt:'Reminder when you leave the car',note:'A helper reminder only, not a safety system.',
+steps:['On iPhone: Shortcuts > Automation > Bluetooth.','Pick your car, "Is Disconnected" and "Run Immediately".','Add "Show Notification" with the text: "Don\'t forget to mark in the app whether the child arrived"'],
+opt:'',copy:'Copy link',copied:'Copied',close:'Close'},
+es:{dir:'ltr',ask:'¿Sacaste al bebé del coche?',yes:'Sí, salimos del coche',no:'Todavía no',btn:'💡 Recordatorio al salir del coche',gt:'Recordatorio al salir del coche',note:'Solo un recordatorio de ayuda, no un sistema de seguridad.',
+steps:['En el iPhone: Atajos > Automatización > Bluetooth.','Elige tu coche, "Está desconectado" y "Ejecutar inmediatamente".','Añade "Mostrar notificación" con el texto: "No olvides marcar en la app si el niño llegó"'],
+opt:'',copy:'Copiar enlace',copied:'Copiado',close:'Cerrar'},
+ar:{dir:'rtl',ask:'هل أخرجتِ الطفل من السيارة؟',yes:'نعم، غادرنا السيارة',no:'ليس بعد',btn:'💡 تذكير عند مغادرة السيارة',gt:'تذكير عند مغادرة السيارة',note:'تذكير مساعد فقط، وليس نظام أمان.',
+steps:['على الآيفون: الاختصارات ← الأتمتة ← Bluetooth.','اختاري السيارة و"غير متصل" و"تشغيل فوري".','أضيفي "إظهار إشعار" بالنص: "لا تنسي أن تسجّلي في التطبيق هل وصل الطفل"'],
+opt:'',copy:'نسخ الرابط',copied:'تم النسخ',close:'إغلاق'},
+ru:{dir:'ltr',ask:'Вы достали малыша из машины?',yes:'Да, мы вышли из машины',no:'Ещё нет',btn:'💡 Напоминание при выходе из машины',gt:'Напоминание при выходе из машины',note:'Только вспомогательное напоминание, не система безопасности.',
+steps:['На iPhone: Команды > Автоматизация > Bluetooth.','Выберите машину, «Отключено» и «Запускать сразу».','Добавьте «Показать уведомление» с текстом: «Не забудьте отметить в приложении, добрался ли ребёнок»'],
+opt:'',copy:'Скопировать ссылку',copied:'Скопировано',close:'Закрыть'},
+fr:{dir:'ltr',ask:'Avez-vous sorti bébé de la voiture ?',yes:'Oui, nous sommes sortis',no:'Pas encore',btn:'💡 Rappel en quittant la voiture',gt:'Rappel en quittant la voiture',note:'Rappel d’aide seulement, pas un système de sécurité.',
+steps:['Sur iPhone : Raccourcis > Automatisation > Bluetooth.','Choisissez la voiture, « Est déconnecté » et « Exécuter immédiatement ».','Ajoutez « Afficher la notification » avec le texte : « N’oubliez pas de marquer dans l’app si l’enfant est arrivé »'],
+opt:'',copy:'Copier le lien',copied:'Copié',close:'Fermer'}};
+function lg(){var s=document.getElementById('langSelect');var l=(s&&s.value)||'he';return L[l]?l:'he'}
+function t(){return L[lg()]}
+var LINK=location.origin+'/?action=car_exit';
+function css(){if(document.getElementById('bbCarCss'))return;var s=document.createElement('style');s.id='bbCarCss';s.textContent='.bbcar-ov{position:fixed;inset:0;z-index:99999;background:rgba(59,42,34,.55);display:flex;align-items:center;justify-content:center;padding:18px}.bbcar-bx{background:#FFFAF6;color:#3B2A22;border-radius:22px;max-width:420px;width:100%;max-height:88vh;overflow:auto;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:inherit}.bbcar-bx h3{font-size:19px;margin:0 0 12px;color:#B8583A;text-align:center}.bbcar-bx ol{margin:0 0 12px;padding-inline-start:22px;font-size:14.5px;line-height:1.55}.bbcar-bx p{font-size:12.5px;line-height:1.5;color:#7B5A4C;margin:8px 0}.bbcar-b{display:block;width:100%;border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;margin-top:10px;cursor:pointer;background:#C4694A;color:#fff}.bbcar-b.s{background:#F3E3D8;color:#8A4B35}.bbcar-big{font-size:21px;text-align:center;font-weight:800;margin:6px 0 10px}.bbcar-lnk{direction:ltr;text-align:center;font-size:12.5px;background:#F3E3D8;border-radius:10px;padding:8px;word-break:break-all;color:#3B2A22}';document.head.appendChild(s)}
+function close(){var o=document.getElementById('bbCarOv');if(o)o.remove()}
+function ov(inner){css();close();var o=document.createElement('div');o.className='bbcar-ov';o.id='bbCarOv';var b=document.createElement('div');b.className='bbcar-bx';b.dir=t().dir;o.appendChild(b);b.appendChild(inner);o.addEventListener('click',function(e){if(e.target===o)close()});document.body.appendChild(o);return b}
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+window.bbCarPrompt=function(){var d=document.createElement('div');d.appendChild(mk('div','🚗','bbcar-big'));d.appendChild(mk('div',t().ask,'bbcar-big'));var y=mk('button','✅ '+t().yes,'bbcar-b');y.onclick=function(){close();if(window.triggerEvent)window.triggerEvent('car_exit')};var n=mk('button',t().no,'bbcar-b s');n.onclick=close;d.appendChild(y);d.appendChild(n);ov(d)};
+var HINT={he:'אפשר להדביק בקיצורי דרך ← אוטומציה ← Bluetooth ← "הצג התראה".',en:'Optional: paste it into Shortcuts > Automation > Bluetooth > "Show Notification".',es:'Opcional: pégalo en Atajos > Automatización > Bluetooth > "Mostrar notificación".',ar:'اختياري: الصقيه في الاختصارات ← الأتمتة ← Bluetooth ← "إظهار إشعار".',ru:'По желанию: вставьте в Команды > Автоматизация > Bluetooth > «Показать уведомление».',fr:'Facultatif : collez-le dans Raccourcis > Automatisation > Bluetooth > « Afficher la notification ».'};
+var CT={he:['העתקת הטקסט','הועתק'],en:['Copy text','Copied'],es:['Copiar texto','Copiado'],ar:['نسخ النص','تم النسخ'],ru:['Копировать текст','Скопировано'],fr:['Copier le texte','Copié']};
+function remMsg(){var st=t().steps,m=(st[st.length-1]||'').match(/["«“]([^"«»“”]+)["»”]\s*\.?\s*$/);return m?m[1]:''}
+window.bbCarGuide=function(){var l=lg(),msg=remMsg(),d=document.createElement('div');d.appendChild(mk('h3',t().gt));var q=mk('p',msg);q.style.cssText='font-size:18px;font-weight:700;background:#F6E9DF;border-radius:12px;padding:12px;margin:10px 0;user-select:all;-webkit-user-select:all';d.appendChild(q);var cp=mk('button',CT[l][0],'bbcar-b');cp.onclick=function(){var ok=function(){cp.textContent='✓ '+CT[l][1]};try{navigator.clipboard.writeText(msg).then(ok,function(){var r=document.createRange();r.selectNodeContents(q);var se=getSelection();se.removeAllRanges();se.addRange(r)})}catch(e){var r=document.createRange();r.selectNodeContents(q);var se=getSelection();se.removeAllRanges();se.addRange(r)}};d.appendChild(cp);d.appendChild(mk('p',t().note));var x=mk('button',t().close,'bbcar-b');x.onclick=close;d.appendChild(x);ov(d)};
+function label(){var b=document.getElementById('btn-carsetup');if(b)b.textContent=t().btn}
+function init(){label();if(typeof window.changeLanguage==='function'&&!window.__bbCarWrapped){window.__bbCarWrapped=1;var _cl=window.changeLanguage;window.changeLanguage=function(){var r=_cl.apply(this,arguments);label();return r}}var s=document.getElementById('langSelect');if(s)s.addEventListener('change',function(){setTimeout(label,0)});
+try{var p=new URLSearchParams(location.search);if(p.get('action')==='car_exit'){history.replaceState(null,'',location.pathname+location.hash);setTimeout(window.bbCarPrompt,600)}}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
