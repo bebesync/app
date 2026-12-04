@@ -61,8 +61,11 @@
 
   /* Move only when the new address really answers (certificate included), so nobody is sent to a dead page. */
   var url = target();
+  if (ls('bbMovedSeen')) { try { document.documentElement.style.visibility = 'hidden'; } catch (e) {} }
   fetch(NEW_ORIGIN + '/app-config.js?x=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function () {
-    var go = function () { notice(url); setTimeout(function () { location.replace(url); }, 1200); };
+    var seen = ls('bbMovedSeen');
+    if (seen) { location.replace(url); return; }
+    var go = function () { lsSet('bbMovedSeen', '1'); notice(url); setTimeout(function () { location.replace(url); }, 1200); };
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   }).catch(function () {});
 })();
