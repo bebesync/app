@@ -12,6 +12,7 @@
     fr: { title: 'Vitamines', vitd: 'Vitamine D', iron: 'Fer', give: 'Donné', undo: 'Annuler', notyet: 'Pas encore donné', at: 'Donné à {t}', by: 'par {n}', extra: 'Aussi noté par {n}', ev: 'Donné à {t}', note: 'Simple suivi de ce qui a été donné', close: 'Fermer' }
   };
   var KEYS = ['vitd', 'iron'];
+  var VIMG = function (px) { return '<img alt="" width="' + px + '" height="' + px + '" style="vertical-align:middle;border-radius:' + Math.round(px/4) + 'px" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMUUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRjhEOUM0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnbGFzcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YyQjI1RSIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjRjdDNzdFIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTM5QTQ1Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJjYXAiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNDNDY5NEEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNBOTU1M0EiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InN1biIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkUyOUEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkM5NUYiLz48L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxNjAiIGhlaWdodD0iMTYwIiByeD0iNDAiIGZpbGw9InVybCgjYmcpIi8+CjxnIHN0cm9rZT0iI0ZGQzk1RiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii45Ij4KPHBhdGggZD0iTTExMiAyMnYtOE0xMzAgMzBsNi02TTEzOCA0OGg4TTk0IDMwbC02LTYiLz48L2c+CjxjaXJjbGUgY3g9IjExNiIgY3k9IjQ2IiByPSIxNyIgZmlsbD0idXJsKCNzdW4pIi8+CjxlbGxpcHNlIGN4PSI4MCIgY3k9IjE0MCIgcng9IjM0IiByeT0iNSIgZmlsbD0iI0M0Njk0QSIgb3BhY2l0eT0iLjE4Ii8+CjxyZWN0IHg9IjUyIiB5PSI3NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9InVybCgjZ2xhc3MpIi8+CjxyZWN0IHg9IjUyIiB5PSI3NiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q4OEIzQSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxyZWN0IHg9IjYwIiB5PSI5NCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMwIiByeD0iOCIgZmlsbD0iI0ZGRjhFRiIvPgo8cGF0aCBkPSJNODAgOThjLTQgNS03IDgtNyAxMmE3IDcgMCAwIDAgMTQgMGMwLTQtMy03LTctMTJ6IiBmaWxsPSIjRTg4NTVGIi8+CjxjaXJjbGUgY3g9Ijc4IiBjeT0iMTExIiByPSIyIiBmaWxsPSIjRkZGOEVGIiBvcGFjaXR5PSIuOCIvPgo8cGF0aCBkPSJNNjAgODRjMC00IDMtNiA2LTYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41NSIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSI2NiIgeT0iNjQiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxNCIgcng9IjQiIGZpbGw9IiNGN0M3N0UiLz4KPHJlY3QgeD0iNjQiIHk9IjUwIiB3aWR0aD0iMzIiIGhlaWdodD0iMTYiIHJ4PSI3IiBmaWxsPSJ1cmwoI2NhcCkiLz4KPHBhdGggZD0iTTcyIDM2YzAtNiAxNi02IDE2IDB2MTRINzJ6IiBmaWxsPSJ1cmwoI2NhcCkiLz4KPHBhdGggZD0iTTMyIDcwbDMgNyA3IDMtNyAzLTMgNy0zLTctNy0zIDctM3oiIGZpbGw9IiNGRkI0OEYiLz4KPHBhdGggZD0iTTM2IDExMmwyIDUgNSAyLTUgMi0yIDUtMi01LTUtMiA1LTJ6IiBmaWxsPSIjRkZDOTVGIi8+CjxjaXJjbGUgY3g9IjEyNCIgY3k9IjEwNCIgcj0iNCIgZmlsbD0iI0ZGQjQ4RiIvPgo8L3N2Zz4K">'; };
   var ICON = { vitd: '☀️', iron: '🩸' };
   function L() { var e = document.getElementById('langSelect'); var v = (e && e.value) || 'he'; return V[v] ? v : 'he'; }
   function s() { return V[L()]; }
@@ -80,7 +81,7 @@
     var grid = document.querySelector('.action-grid');
     if (grid && !document.getElementById('bvTile')) {
       var b = document.createElement('button'); b.className = 'action-btn bv-tile'; b.id = 'bvTile'; b.type = 'button';
-      b.innerHTML = '<span class="icon">💊</span><span id="bvTileT"></span>'; b.onclick = openModal; grid.appendChild(b);
+      b.innerHTML = '<span class="icon" style="background:none">' + VIMG(46) + '</span><span id="bvTileT"></span>'; b.onclick = openModal; grid.appendChild(b);
     }
     var m = document.createElement('div'); m.id = 'bvModal'; m.innerHTML = '<div class="bv-sheet"><h3 id="bvMT"></h3><div id="bvMB"></div><button type="button" class="bv-x" id="bvMX"></button></div>';
     document.body.appendChild(m);
@@ -94,11 +95,11 @@
     var c = document.getElementById('bvCard'); if (!c) return;
     var t = s();
     c.setAttribute('dir', (L() === 'he' || L() === 'ar') ? 'rtl' : 'ltr');
-    c.innerHTML = '<h3>💊 ' + esc(t.title) + '</h3>' + rows(); bind(c);
+    c.innerHTML = '<h3 style="display:flex;align-items:center;gap:10px">' + VIMG(44) + '<span>' + esc(t.title) + '</span></h3>' + rows(); bind(c);
     var tt = document.getElementById('bvTileT'); if (tt) tt.textContent = t.title;
     var m = document.getElementById('bvModal');
     if (m) {
-      document.getElementById('bvMT').textContent = '💊 ' + t.title; document.getElementById('bvMX').textContent = t.close;
+      document.getElementById('bvMT').innerHTML = '<span style="display:flex;align-items:center;gap:10px">' + VIMG(44) + '<span>' + esc(t.title) + '</span></span>'; document.getElementById('bvMX').textContent = t.close;
       m.querySelector('.bv-sheet').setAttribute('dir', (L() === 'he' || L() === 'ar') ? 'rtl' : 'ltr');
       if (m.style.display === 'flex') { var b = document.getElementById('bvMB'); b.innerHTML = rows(); bind(b); }
     }
