@@ -71,6 +71,15 @@ service cloud.firestore {
         && b.place is string && b.place.size() <= 80;
     }
 
+    // Baby photo: one small on-device-resized JPEG (data URL, ~256px) per family,
+    // shared with members only. Members may also delete it (the remove option deletes it for everyone).
+    function validPhoto(d) {
+      return d.keys().hasOnly(['img', 'at'])
+        && d.img is string && d.img.size() <= 22000
+        && d.img[0:23] == 'data:image/jpeg;base64,'
+        && d.at is number;
+    }
+
     // A family is a private space. Its ID is a long random code.
     // Only members can read the family document or the baby profile.
     // Nobody can list families.
@@ -118,13 +127,13 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // Baby profile (name, birth date, allergies, notes): members only.
+      // Baby profile (name, birth date, allergies, notes) and baby photo: members only.
       match /private/{doc} {
         allow read: if isMember(fid) && openFam(fid);
         allow create, update: if isMember(fid) && openFam(fid)
-          && doc == 'baby'
-          && validBaby(request.resource.data);
-        allow delete: if false;
+          && ((doc == 'baby' && validBaby(request.resource.data))
+              || (doc == 'photo' && validPhoto(request.resource.data)));
+        allow delete: if isMember(fid) && openFam(fid) && doc == 'photo';
       }
 
       // Activity log: feeding, sleep, diapers, car/daycare updates, milestone dates.

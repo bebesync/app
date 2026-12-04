@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BébéSync - התראות</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#D48C70">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;font-family:Rubik,system-ui,sans-serif;background:#FAF6F0;color:#4a3428;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:430px;padding:28px 20px 40px;box-sizing:border-box}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .brand{font-size:22px;font-weight:700;color:#B8583A}
+  select{font:500 14px Rubik,sans-serif;padding:7px 10px;border-radius:12px;border:1px solid #e0c9b8;background:#fff;color:#4a3428}
+  .card{background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 2px 14px rgba(120,70,40,.08);text-align:center}
+  .bell{font-size:44px;margin-bottom:6px}
+  h1{font-size:20px;margin:4px 0 8px;color:#B8583A}
+  .lead{font-size:15px;line-height:1.55;color:#6b4f3f;margin:0 0 14px}
+  .status{font-weight:700;font-size:16px;margin:10px 0;padding:12px;border-radius:14px;background:#FBF3EA}
+  .status.on{color:#2e7d32}.status.off{color:#8a6a5a}.status.bad{color:#b3261e}
+  button.big{display:block;width:100%;margin:12px 0 2px;padding:16px;border-radius:16px;border:0;font:700 17px Rubik,sans-serif;background:#C4694A;color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:#B8583A;border:1px solid #e0c9b8}
+  button:disabled{opacity:.6}
+  input.txt{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:13px;border-radius:14px;border:1px solid #e0c9b8;font:500 16px Rubik,sans-serif;text-align:center}
+  .hint{font-size:13px;color:#8a6a5a;margin-top:12px;line-height:1.5}
+  .step{text-align:start;background:#FBF3EA;border-radius:14px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">BébéSync</div><select id="lang"></select></div>
+  <div class="card">
+    <div class="bell">🔔</div>
+    <h1 id="h1"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="status off" id="status"></div>
+    <div id="joinBox" style="display:none">
+      <input class="txt" id="code" autocomplete="off">
+      <input class="txt" id="name" autocomplete="off">
+      <button class="big sec" id="joinBtn" type="button"></button>
+    </div>
+    <button class="big" id="mainBtn" type="button" style="display:none"></button>
+    <button class="big sec" id="offBtn" type="button" style="display:none"></button>
+    <div id="steps" style="display:none"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+<script src="app-config.js?v=50"></script>
+<script src="firebase-config.js?v=50"></script>
+<script src="sync.bundle.js?v=50"></script>
+<script>
+(function(){
+"use strict";
+var TX={
+he:{h1:'התראות משפחתיות',lead:'ברגע שההתראות פעילות, תקבלי הודעה כשמישהו מהמשפחה מתעד משהו - הגעה לגן, אוכל, שינה ועוד.',on:'ההתראות פעילות במכשיר זה ✅',off:'ההתראות כבויות במכשיר זה',blocked:'ההתראות חסומות. צריך לאפשר אותן בהגדרות המכשיר.',unsup:'המכשיר או הדפדפן לא תומכים בהתראות.',iosTitle:'באייפון ההתראות עובדות רק מהאפליקציה שמותקנת במסך הבית',iosSteps:['אם BébéSync לא מותקנת במסך הבית: ב-Safari לחצי על כפתור השיתוף ואז "הוספה למסך הבית".','פתחי את BébéSync מהאייקון במסך הבית.','גללי לאזור "סנכרון משפחתי" ולחצי "הפעלת התראות".'],enable:'הפעלת התראות',disable:'כיבוי התראות',join:'התחברות למשפחה',code:'קוד המשפחה',name:'השם שלך (כפי שמופיע למשפחה)',needFam:'צריך קוד משפחה כדי להפעיל התראות. מי שיצר את המשפחה יכול לשתף אותו מהאפליקציה.',err:'לא הצלחנו להפעיל. נסי שוב.',wait:'רגע...',hint:'ההתראות נשמרות לכל מכשיר בנפרד.'},
+en:{h1:'Family notifications',lead:'Once notifications are on, you will get a message when a family member logs something - arrived at daycare, feeding, sleep and more.',on:'Notifications are on for this device ✅',off:'Notifications are off on this device',blocked:'Notifications are blocked. Allow them in your device settings.',unsup:'This device or browser does not support notifications.',iosTitle:'On iPhone, notifications only work from the app installed on the Home Screen',iosSteps:['If BébéSync is not on your Home Screen: in Safari tap the Share button, then "Add to Home Screen".','Open BébéSync from its Home Screen icon.','Scroll to "Family sync" and tap "Turn on notifications".'],enable:'Turn on notifications',disable:'Turn off notifications',join:'Connect to family',code:'Family code',name:'Your name (as the family sees it)',needFam:'A family code is needed to turn on notifications. Whoever created the family can share it from the app.',err:'Could not turn on. Please try again.',wait:'One moment...',hint:'Notifications are saved per device.'},
+es:{h1:'Notificaciones familiares',lead:'Cuando las notificaciones estén activas, recibirás un aviso cuando alguien de la familia registre algo: llegada a la guardería, comida, sueño y más.',on:'Notificaciones activas en este dispositivo ✅',off:'Notificaciones desactivadas en este dispositivo',blocked:'Las notificaciones están bloqueadas. Actívalas en los ajustes del dispositivo.',unsup:'Este dispositivo o navegador no admite notificaciones.',iosTitle:'En iPhone, las notificaciones solo funcionan desde la app instalada en la pantalla de inicio',iosSteps:['Si BébéSync no está en tu pantalla de inicio: en Safari toca Compartir y luego «Añadir a pantalla de inicio».','Abre BébéSync desde su icono en la pantalla de inicio.','Baja a «Sincronización familiar» y toca «Activar notificaciones».'],enable:'Activar notificaciones',disable:'Desactivar notificaciones',join:'Conectar a la familia',code:'Código de familia',name:'Tu nombre (como lo ve la familia)',needFam:'Se necesita el código de familia para activar las notificaciones. Quien creó la familia puede compartirlo desde la app.',err:'No se pudo activar. Inténtalo de nuevo.',wait:'Un momento...',hint:'Las notificaciones se guardan en cada dispositivo.'},
+ar:{h1:'إشعارات العائلة',lead:'عند تفعيل الإشعارات ستصلك رسالة عندما يسجّل أحد أفراد العائلة شيئاً - الوصول إلى الحضانة، الأكل، النوم وغيرها.',on:'الإشعارات مفعّلة على هذا الجهاز ✅',off:'الإشعارات متوقفة على هذا الجهاز',blocked:'الإشعارات محظورة. يجب السماح بها من إعدادات الجهاز.',unsup:'هذا الجهاز أو المتصفح لا يدعم الإشعارات.',iosTitle:'على الآيفون تعمل الإشعارات فقط من التطبيق المثبّت على الشاشة الرئيسية',iosSteps:['إذا لم يكن BébéSync على الشاشة الرئيسية: في Safari اضغطي على زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".','افتحي BébéSync من الأيقونة على الشاشة الرئيسية.','انتقلي إلى قسم "مزامنة العائلة" واضغطي "تفعيل الإشعارات".'],enable:'تفعيل الإشعارات',disable:'إيقاف الإشعارات',join:'الاتصال بالعائلة',code:'رمز العائلة',name:'اسمك (كما تظهره العائلة)',needFam:'يلزم رمز العائلة لتفعيل الإشعارات. من أنشأ العائلة يمكنه مشاركته من التطبيق.',err:'تعذر التفعيل. حاولي مرة أخرى.',wait:'لحظة...',hint:'تُحفظ الإشعارات لكل جهاز على حدة.'},
+ru:{h1:'Семейные уведомления',lead:'Когда уведомления включены, вы получите сообщение, когда кто-то из семьи что-то записывает: приехали в сад, кормление, сон и другое.',on:'Уведомления включены на этом устройстве ✅',off:'Уведомления выключены на этом устройстве',blocked:'Уведомления заблокированы. Разрешите их в настройках устройства.',unsup:'Это устройство или браузер не поддерживает уведомления.',iosTitle:'На iPhone уведомления работают только из приложения, установленного на экран «Домой»',iosSteps:['Если BébéSync нет на экране «Домой»: в Safari нажмите «Поделиться», затем «На экран Домой».','Откройте BébéSync с иконки на экране «Домой».','Прокрутите до «Семейной синхронизации» и нажмите «Включить уведомления».'],enable:'Включить уведомления',disable:'Выключить уведомления',join:'Подключиться к семье',code:'Код семьи',name:'Ваше имя (как видит семья)',needFam:'Чтобы включить уведомления, нужен код семьи. Тот, кто создал семью, может поделиться им из приложения.',err:'Не удалось включить. Попробуйте ещё раз.',wait:'Минутку...',hint:'Уведомления сохраняются на каждом устройстве отдельно.'},
+fr:{h1:'Notifications familiales',lead:'Une fois les notifications activées, vous recevrez un message quand un membre de la famille note quelque chose : arrivée à la crèche, repas, sommeil, etc.',on:'Notifications activées sur cet appareil ✅',off:'Notifications désactivées sur cet appareil',blocked:'Les notifications sont bloquées. Autorisez-les dans les réglages de l’appareil.',unsup:'Cet appareil ou navigateur ne prend pas en charge les notifications.',iosTitle:'Sur iPhone, les notifications ne fonctionnent que depuis l’app installée sur l’écran d’accueil',iosSteps:['Si BébéSync n’est pas sur votre écran d’accueil : dans Safari, touchez Partager puis « Sur l’écran d’accueil ».','Ouvrez BébéSync depuis son icône sur l’écran d’accueil.','Allez à « Synchronisation familiale » et touchez « Activer les notifications ».'],enable:'Activer les notifications',disable:'Désactiver les notifications',join:'Se connecter à la famille',code:'Code de la famille',name:'Votre nom (tel que la famille le voit)',needFam:'Il faut le code de la famille pour activer les notifications. La personne qui a créé la famille peut le partager depuis l’app.',err:'Impossible d’activer. Réessayez.',wait:'Un instant...',hint:'Les notifications sont enregistrées par appareil.'}};
+var LANGS=[['he','עברית'],['en','English'],['es','Español'],['ar','العربية'],['ru','Русский'],['fr','Français']];
+var cur='he';
+function detect(){var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1];if(q&&TX[q])return q;var n=(navigator.language||'he').slice(0,2).toLowerCase();return TX[n]?n:'he'}
+function T(){return TX[cur]}
+function isIos(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function standalone(){return window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}
+function supported(){return !!(window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)}
+function el(id){return document.getElementById(id)}
+function u8(b64){b64=b64.replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';var s=atob(b64),o=new Uint8Array(s.length);for(var i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o}
+function getFam(){try{return localStorage.getItem('bbFamily')||''}catch(e){return ''}}
+function setFam(f){try{localStorage.setItem('bbFamily',f)}catch(e){}}
+function urlCode(){var m=location.search.match(/[?&]f=([A-Za-z0-9]+)/)||location.hash.match(/f=([A-Za-z0-9]+)/);return m?m[1]:''}
+function setStatus(txt,cls){var s=el('status');s.textContent=txt;s.className='status '+cls}
+function draw(){
+  var t=T();
+  document.documentElement.lang=cur;document.documentElement.dir=(cur==='he'||cur==='ar')?'rtl':'ltr';
+  el('h1').textContent=t.h1;el('lead').textContent=t.lead;el('hint').textContent=t.hint;
+  el('joinBox').style.display='none';el('mainBtn').style.display='none';el('offBtn').style.display='none';el('steps').style.display='none';el('steps').innerHTML='';
+  if(isIos()&&!standalone()){
+    el('lead').textContent=t.iosTitle;
+    setStatus(t.off,'off');
+    var st=el('steps');st.style.display='block';
+    t.iosSteps.forEach(function(s,i){var d=document.createElement('div');d.className='step';d.textContent=(i+1)+'. '+s;st.appendChild(d)});
+    el('hint').textContent='';return;
+  }
+  if(!supported()){setStatus(t.unsup,'bad');return}
+  if(Notification.permission==='denied'){setStatus(t.blocked,'bad');return}
+  if(!getFam()&&!urlCode()){setStatus(t.needFam,'off');showJoin();return}
+  if(!getFam()&&urlCode()){setStatus(t.needFam,'off');showJoin(urlCode());return}
+  /* family known: show enable or on-state */
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){
+    if(sub&&Notification.permission==='granted'){setStatus(t.on,'on');var b=el('offBtn');b.textContent=t.disable;b.style.display='block';b.onclick=function(){b.disabled=true;disablePush().then(function(){b.disabled=false;draw()})}}
+    else{setStatus(t.off,'off');var b2=el('mainBtn');b2.textContent=t.enable;b2.style.display='block';b2.onclick=function(){b2.disabled=true;b2.textContent=t.wait;enablePush().then(function(){draw()}).catch(function(e){b2.disabled=false;b2.textContent=t.enable;setStatus(String(e&&e.message)==='denied'?t.blocked:t.err,'bad')})}}
+  }).catch(function(){setStatus(t.off,'off');var b3=el('mainBtn');b3.textContent=t.enable;b3.style.display='block';b3.onclick=function(){b3.disabled=true;enablePush().then(function(){draw()}).catch(function(){b3.disabled=false;setStatus(t.err,'bad')})}});
+}
+function showJoin(code){
+  var t=T();el('joinBox').style.display='block';
+  el('code').placeholder=t.code;el('name').placeholder=t.name;
+  if(code)el('code').value=code;
+  var b=el('joinBtn');b.textContent=t.join;
+  b.onclick=function(){
+    var c=el('code').value.trim(),nm=el('name').value.trim();
+    if(!c||!nm)return;
+    b.disabled=true;b.textContent=t.wait;
+    joinFam(c,nm).then(function(){b.disabled=false;b.textContent=t.join;draw()}).catch(function(){b.disabled=false;b.textContent=t.join;setStatus(t.err,'bad')});
+  };
+}
+var inited=false;
+function ensure(){if(inited)return Promise.resolve();return BBSync.init(window.BB_FIREBASE_CONFIG).then(function(){inited=true})}
+function joinFam(code,name){
+  return ensure().then(function(){return BBSync.joinFamily(code,name)}).then(function(id){setFam(id);BBSync.start(id)});
+}
+function enablePush(){
+  var CFG=window.BB_PUSH||{};
+  if(!CFG.url||!CFG.key)return Promise.reject(new Error('nocfg'));
+  var fam=getFam();
+  if(!fam)return Promise.reject(new Error('nofam'));
+  return ensure().then(function(){return BBSync.ensureAuth()}).then(function(){
+    BBSync.start(fam);
+    return Notification.requestPermission();
+  }).then(function(p){
+    if(p!=='granted')throw new Error('denied');
+    return navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
+  }).then(function(){return navigator.serviceWorker.ready}).then(function(reg){
+    return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(CFG.key)})});
+  }).then(function(sub){return BBSync.setPush(JSON.stringify(sub.toJSON()),cur)});
+}
+function disablePush(){
+  var p=Promise.resolve();try{p=BBSync.removePush()}catch(e){}
+  return p.catch(function(){}).then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){return s&&s.unsubscribe()}).catch(function(){});
+}
+var sel=el('lang');
+LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[1];sel.appendChild(o)});
+cur=detect();sel.value=cur;
+sel.onchange=function(){cur=sel.value;draw()};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}
+draw();
+})();
+</script>
+</body>
+</html>

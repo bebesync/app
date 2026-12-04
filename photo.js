@@ -1,17 +1,21 @@
-/* BébéSync v49: child photo on the avatar. Stored only on this device (localStorage), never uploaded.
-   The picture is cropped to a square, shrunk to 256px and saved as a small JPEG. No photo: the emoji stays. */
+/* BébéSync v50: child photo on the avatar, shared with the family.
+   The picture is cropped to a square, shrunk to 256px and saved as a small JPEG (data URL).
+   It is kept on this device (localStorage) and, when the app is linked to a family, also stored in the
+   family's private Firestore document (members only) so every family device shows it.
+   The remove option deletes it for everyone. No photo: the emoji stays. */
 (function () {
   var KEY = 'bbBabyPhoto';
   var T = {
-    he: ['תמונה של התינוק', 'בחירה או צילום', 'הסרת התמונה', 'סגירה', 'התמונה נשמרת רק במכשיר הזה.'],
-    en: ['Baby photo', 'Choose or take a photo', 'Remove photo', 'Close', 'The photo stays on this device only.'],
-    es: ['Foto del bebé', 'Elegir o tomar una foto', 'Quitar la foto', 'Cerrar', 'La foto se guarda solo en este dispositivo.'],
-    ar: ['صورة الطفل', 'اختيار أو التقاط صورة', 'إزالة الصورة', 'إغلاق', 'تبقى الصورة على هذا الجهاز فقط.'],
-    ru: ['Фото малыша', 'Выбрать или сделать фото', 'Убрать фото', 'Закрыть', 'Фото хранится только на этом устройстве.'],
-    fr: ['Photo du bébé', 'Choisir ou prendre une photo', 'Supprimer la photo', 'Fermer', 'La photo reste uniquement sur cet appareil.']
+    he: ['תמונה של התינוק', 'בחירה או צילום', 'הסרת התמונה', 'סגירה', 'התמונה משותפת עם בני המשפחה.'],
+    en: ['Baby photo', 'Choose or take a photo', 'Remove photo', 'Close', 'The photo is shared with your family.'],
+    es: ['Foto del bebé', 'Elegir o tomar una foto', 'Quitar la foto', 'Cerrar', 'La foto se comparte con tu familia.'],
+    ar: ['صورة الطفل', 'اختيار أو التقاط صورة', 'إزالة الصورة', 'إغلاق', 'تتم مشاركة الصورة مع العائلة.'],
+    ru: ['Фото малыша', 'Выбрать или сделать фото', 'Убрать фото', 'Закрыть', 'Фото видно вашей семье.'],
+    fr: ['Photo du bébé', 'Choisir ou prendre une photo', 'Supprimer la photo', 'Fermer', 'La photo est partagée avec votre famille.']
   };
   function lang() { var s = (document.getElementById('langSelect') || {}).value || 'he'; return T[s] ? s : 'he'; }
   function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setLocal(d) { try { if (d) localStorage.setItem(KEY, d); else localStorage.removeItem(KEY); } catch (e) {} }
   function apply() {
     var a = document.querySelector('.baby-avatar'); if (!a) return;
     var p = get();
@@ -22,21 +26,80 @@
     a.style.cursor = 'pointer'; a.setAttribute('role', 'button');
     a.setAttribute('aria-label', T[lang()][0]);
   }
+  /* Fit the JPEG under the Firestore rule limit (22000 chars for the data URL). */
   function shrink(file, cb) {
     var r = new FileReader();
     r.onload = function () {
       var im = new Image();
       im.onload = function () {
         var s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2;
-        var c = document.createElement('canvas'); c.width = c.height = 256;
-        c.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, 256, 256);
-        cb(c.toDataURL('image/jpeg', 0.8));
+        var c = document.createElement('canvas');
+        var sizes = [256, 224, 192], qs = [0.8, 0.7, 0.6, 0.5], out = '';
+        for (var i = 0; i < sizes.length && !out; i++) {
+          c.width = c.height = sizes[i];
+          c.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, sizes[i], sizes[i]);
+          for (var j = 0; j < qs.length; j++) {
+            var d = c.toDataURL('image/jpeg', qs[j]);
+            if (d.length <= 20000) { out = d; break; }
+          }
+        }
+        if (!out) out = c.toDataURL('image/jpeg', 0.45);
+        cb(out);
       };
       im.onerror = function () { cb(''); };
       im.src = r.result;
     };
     r.onerror = function () { cb(''); };
     r.readAsDataURL(file);
+  }
+  /* Family sync through the Firestore REST API, using the app's own anonymous session. */
+  function famId() { try { return (window.BBSync && BBSync.getFamilyId && BBSync.getFamilyId()) || ''; } catch (e) { return ''; } }
+  function docUrl() {
+    var f = famId(); if (!f) return '';
+    return 'https://firestore.googleapis.com/v1/projects/bebesync-family/databases/(default)/documents/families/' + f + '/private/photo';
+  }
+  var remoteAt = 0, seenDoc = false;
+  function withToken(fn) {
+    try { BBSync.getToken().then(function (t) { if (t) fn(t); }).catch(function () {}); } catch (e) {}
+  }
+  function upload(d) {
+    var u = docUrl(); if (!u) return;
+    var at = Date.now();
+    withToken(function (t) {
+      fetch(u + '?updateMask.fieldPaths=img&updateMask.fieldPaths=at', {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { img: { stringValue: d }, at: { integerValue: at } } })
+      }).then(function (r) { if (r.ok) { remoteAt = at; seenDoc = true; } }).catch(function () {});
+    });
+  }
+  function removeRemote() {
+    var u = docUrl(); if (!u) return;
+    withToken(function (t) {
+      fetch(u, { method: 'DELETE', headers: { Authorization: 'Bearer ' + t } })
+        .then(function (r) { if (r.ok || r.status === 404) { remoteAt = 0; seenDoc = false; } }).catch(function () {});
+    });
+  }
+  function pull() {
+    var u = docUrl(); if (!u) return;
+    withToken(function (t) {
+      fetch(u, { headers: { Authorization: 'Bearer ' + t } }).then(function (r) {
+        if (r.status === 404) {
+          /* Remote photo was removed for everyone: clear ours, but only if we had seen it.
+             A local photo with no remote copy yet gets uploaded instead (move from v49). */
+          if (seenDoc && remoteAt > 0) { remoteAt = 0; seenDoc = false; setLocal(''); apply(); }
+          else if (!seenDoc && get()) upload(get());
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      }).then(function (j) {
+        if (!j) return;
+        var img = (j.fields && j.fields.img && j.fields.img.stringValue) || '';
+        var at = Number((j.fields && j.fields.at && j.fields.at.integerValue) || 0);
+        seenDoc = true;
+        if (at > remoteAt) { remoteAt = at; setLocal(img); apply(); }
+      }).catch(function () {});
+    });
   }
   function sheet() {
     var t = T[lang()], old = document.getElementById('bbPhotoSheet'); if (old) old.remove();
@@ -49,11 +112,11 @@
     var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none';
     f.onchange = function () {
       var file = f.files && f.files[0]; if (!file) return;
-      shrink(file, function (d) { if (d) { try { localStorage.setItem(KEY, d); } catch (e) {} } apply(); o.remove(); });
+      shrink(file, function (d) { if (d) { setLocal(d); upload(d); } apply(); o.remove(); });
     };
     b.appendChild(h); b.appendChild(f);
     b.appendChild(btn(t[1], '#C4694A', '#fff', function () { f.click(); }));
-    if (get()) b.appendChild(btn(t[2], '#fff', '#B8583A', function () { try { localStorage.removeItem(KEY); } catch (e) {} apply(); o.remove(); }));
+    if (get()) b.appendChild(btn(t[2], '#fff', '#B8583A', function () { setLocal(''); removeRemote(); apply(); o.remove(); }));
     var n = document.createElement('div'); n.textContent = t[4]; n.style.cssText = 'font-size:13px;color:#8a6a5a;margin:6px 0 2px'; b.appendChild(n);
     b.appendChild(btn(t[3], 'transparent', '#8a6a5a', function () { o.remove(); }));
     o.appendChild(b); o.onclick = function (e) { if (e.target === o) o.remove(); };
@@ -66,5 +129,7 @@
   }
   var n = 0, iv = setInterval(function () { if (init() || ++n > 30) clearInterval(iv); }, 300);
   setInterval(apply, 3000);
+  setInterval(pull, 20000);
+  setTimeout(pull, 4000);
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'langSelect') setTimeout(apply, 300); });
 })();
