@@ -133,6 +133,7 @@ var rep=document.createElement('div');rep.id='bbFeedReport';rep.style.display='n
 var t=T();[['log','tabLog'],['day','tabDay'],['week','tabWeek']].forEach(function(p){var b=el('bbFt_'+p[0]);b.textContent=t[p[1]];b.classList.toggle('on',feedView===p[0])});
 return feed}
 function renderFeedUI(){var feed=feedChrome();if(!feed)return;
+var pdfB=document.querySelector('.pdf-export-btn');if(pdfB)pdfB.style.display=(feedView==='day'?'':'none');
 var rep=el('bbFeedReport'),empty=el('feedEmpty'),more=el('bbFeedMore');
 if(feedView!=='log'){feed.style.display='none';if(empty)empty.style.display='none';if(more)more.style.display='none';rep.style.display='';renderReport(feedView==='day'?1:7);return}
 rep.style.display='none';feed.style.display='';if(more)more.style.display='';
