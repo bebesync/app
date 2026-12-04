@@ -3,7 +3,9 @@
 (function(){
   var OWN=['ABWRTHKA3G','CMSSJYQT69'];
   var fam='';try{fam=localStorage.getItem('bbFamily')||''}catch(e){}
-  if(OWN.indexOf(fam)<0)return;
+  /* Owner can switch the button on for any device by opening bebesync.app/?admin=1 once (stored locally, hides nothing sensitive). */
+  var on='';try{if(/[?&]admin=1(&|$)/.test(location.search))localStorage.setItem('bbAdminUI','1');on=localStorage.getItem('bbAdminUI')||''}catch(e){}
+  if(OWN.indexOf(fam)<0&&on!=='1')return;
   function add(){
     if(document.getElementById('bbAdminLink'))return true;
     var badge=document.querySelector('.sync-badge');if(!badge||!badge.parentNode)return false;
