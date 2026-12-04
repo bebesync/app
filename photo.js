@@ -6,18 +6,40 @@
 (function () {
   var KEY = 'bbBabyPhoto';
   var T = {
-    he: ['תמונה של התינוק', 'בחירה או צילום', 'הסרת התמונה', 'סגירה', 'התמונה משותפת עם בני המשפחה.'],
-    en: ['Baby photo', 'Choose or take a photo', 'Remove photo', 'Close', 'The photo is shared with your family.'],
-    es: ['Foto del bebé', 'Elegir o tomar una foto', 'Quitar la foto', 'Cerrar', 'La foto se comparte con tu familia.'],
-    ar: ['صورة الطفل', 'اختيار أو التقاط صورة', 'إزالة الصورة', 'إغلاق', 'تتم مشاركة الصورة مع العائلة.'],
-    ru: ['Фото малыша', 'Выбрать или сделать фото', 'Убрать фото', 'Закрыть', 'Фото видно вашей семье.'],
-    fr: ['Photo du bébé', 'Choisir ou prendre une photo', 'Supprimer la photo', 'Fermer', 'La photo est partagée avec votre famille.']
+    he: ['תמונה של התינוק', 'בחירה או צילום', 'הסרת התמונה', 'סגירה', 'התמונה משותפת עם בני המשפחה.', 'הוסיפי תמונה', 'החליפי תמונה'],
+    en: ['Baby photo', 'Choose or take a photo', 'Remove photo', 'Close', 'The photo is shared with your family.', 'Add a photo', 'Change photo'],
+    es: ['Foto del bebé', 'Elegir o tomar una foto', 'Quitar la foto', 'Cerrar', 'La foto se comparte con tu familia.', 'Añade una foto', 'Cambiar foto'],
+    ar: ['صورة الطفل', 'اختيار أو التقاط صورة', 'إزالة الصورة', 'إغلاق', 'تتم مشاركة الصورة مع العائلة.', 'أضيفي صورة', 'غيّري الصورة'],
+    ru: ['Фото малыша', 'Выбрать или сделать фото', 'Убрать фото', 'Закрыть', 'Фото видно вашей семье.', 'Добавить фото', 'Сменить фото'],
+    fr: ['Photo du bébé', 'Choisir ou prendre une photo', 'Supprimer la photo', 'Fermer', 'La photo est partagée avec votre famille.', 'Ajouter une photo', 'Changer la photo']
   };
   function lang() { var s = (document.getElementById('langSelect') || {}).value || 'he'; return T[s] ? s : 'he'; }
   function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function setLocal(d) { try { if (d) localStorage.setItem(KEY, d); else localStorage.removeItem(KEY); } catch (e) {} }
+  /* Discoverability: a camera badge pinned to the avatar corner and a small hint
+     label under it, always visible (not only in edit mode). Both open the photo sheet. */
+  function extras(a) {
+    a.style.position = 'relative';
+    if (!document.getElementById('bbPhotoBadge')) {
+      var g = document.createElement('span'); g.id = 'bbPhotoBadge'; g.textContent = '\u{1F4F7}';
+      g.style.cssText = 'position:absolute;bottom:-2px;font-size:12px;line-height:1;background:#fff;border:1.5px solid #C4694A;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;color:initial';
+      g.style.setProperty('inset-inline-end', '-2px');
+      a.appendChild(g);
+    }
+    if (!document.getElementById('bbAvatarWrap')) {
+      var w = document.createElement('div'); w.id = 'bbAvatarWrap';
+      w.style.cssText = 'display:flex;flex-direction:column;align-items:center;flex:none;gap:4px';
+      a.parentNode.insertBefore(w, a); w.appendChild(a);
+      var h = document.createElement('span'); h.id = 'bbPhotoHint';
+      h.style.cssText = 'font-size:11px;font-weight:700;color:#B8583A;cursor:pointer;text-align:center;font-family:Rubik,system-ui,sans-serif';
+      h.onclick = function () { sheet(); };
+      w.appendChild(h);
+    }
+  }
   function apply() {
     var a = document.querySelector('.baby-avatar'); if (!a) return;
+    extras(a);
+    var h = document.getElementById('bbPhotoHint'); if (h) h.textContent = get() ? T[lang()][6] : T[lang()][5];
     var p = get();
     if (p) {
       a.style.backgroundImage = 'url(' + p + ')'; a.style.backgroundSize = 'cover'; a.style.backgroundPosition = 'center';

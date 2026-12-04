@@ -674,6 +674,7 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 .bb-al-sub{font-size:12px;color:#8a7f78;margin:2px 0 8px}.bb-al-foods{display:flex;flex-wrap:wrap;gap:8px;max-height:38vh;overflow-y:auto}
 .bb-al-f{min-height:44px;padding:6px 14px;border:1.5px solid #E8B4A2;border-radius:22px;background:#fff;font-size:15px;color:#332C27;cursor:pointer;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .bb-al-f.on{background:#B87355;border-color:#B87355;color:#fff;font-weight:600}.bb-al-f small{font-size:11px;font-weight:500}.bb-al-note{font-size:11px;color:#8a7f78;margin-top:10px}
+.bb-al-add{display:flex;gap:8px;margin-top:10px}.bb-al-add .bb-inp{flex:1;margin:0}.bb-al-addbtn{width:auto;padding:10px 18px;flex:none}
 
 </style>
 </head>
@@ -716,6 +717,12 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
             </div>
         </div>
 
+        <div class="tip-card" id="bbTipCard" style="display:none">
+            <div class="tip-header"><span>💡</span><span id="bbTipTitle"></span></div>
+            <div class="tip-body" id="bbTipBody" style="white-space:pre-line"></div>
+            <div id="bbTipDate" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
+        </div>
+
 <div class="card bt-card">
             <div class="bt-header">
                 <div class="bt-title">
@@ -729,12 +736,6 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
                 <button class="bt-btn" onclick="triggerEvent('daycare_in')" id="btn-day">🏫 הגיע לגן</button>
                 <button class="bt-btn" onclick="bbCarGuide()" id="btn-carsetup" style="grid-column:1/-1;border:0;background:none;box-shadow:none;font-size:13px;font-weight:600;color:#8A4B35;text-decoration:underline;padding:6px 4px">💡 תזכורת כשיוצאים מהרכב</button>
             </div>
-        </div>
-
-        <div class="tip-card" id="bbTipCard" style="display:none">
-            <div class="tip-header"><span>💡</span><span id="bbTipTitle"></span></div>
-            <div class="tip-body" id="bbTipBody" style="white-space:pre-line"></div>
-            <div id="bbTipDate" style="font-size:11px;color:var(--muted);margin-top:6px"></div>
         </div>
 
         <div class="promo-card" id="bbPromoCard" style="display:none">
@@ -1218,26 +1219,26 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 51;</script>
-<script src="app-config.js?v=51"></script>
-<script src="migrate.js?v=51"></script>
-<script src="firebase-config.js?v=51"></script>
-<script src="sync.bundle.js?v=51"></script>
-<script src="sync-ui.js?v=51"></script>
-<script src="content.js?v=51"></script>
-<script src="export.js?v=51"></script>
-<script src="push.js?v=51"></script>
-<script src="quick.js?v=51"></script>
-<script src="sleep.js?v=51"></script>
-<script src="vitamins.js?v=51"></script>
-<script src="photo.js?v=51"></script>
-<script src="meds.js?v=51"></script>
-<script src="trial.js?v=51"></script>
-<script src="tip.js?v=51"></script>
-<script src="promo.js?v=51"></script>
-<script src="car.js?v=51"></script>
-<script src="admin-entry.js?v=51"></script>
-<script src="premium-ui.js?v=51"></script>
+<script>window.BB_VERSION = 52;</script>
+<script src="app-config.js?v=52"></script>
+<script src="migrate.js?v=52"></script>
+<script src="firebase-config.js?v=52"></script>
+<script src="sync.bundle.js?v=52"></script>
+<script src="sync-ui.js?v=52"></script>
+<script src="content.js?v=52"></script>
+<script src="export.js?v=52"></script>
+<script src="push.js?v=52"></script>
+<script src="quick.js?v=52"></script>
+<script src="sleep.js?v=52"></script>
+<script src="vitamins.js?v=52"></script>
+<script src="photo.js?v=52"></script>
+<script src="meds.js?v=52"></script>
+<script src="trial.js?v=52"></script>
+<script src="tip.js?v=52"></script>
+<script src="promo.js?v=52"></script>
+<script src="car.js?v=52"></script>
+<script src="admin-entry.js?v=52"></script>
+<script src="premium-ui.js?v=52"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};
