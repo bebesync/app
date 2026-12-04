@@ -112,7 +112,7 @@ try{ms.length=0;next.forEach(function(m){ms.push(m)});saveMs();renderMs()}catch(
 function rowHtml(icon,title,desc,time){return '<div class="feed-icon">'+icon+'</div><div class="feed-details"><h4>'+esc(title)+'</h4><p>'+desc+'</p></div><div class="feed-time">'+esc(time)+'</div>'}
 function evTitle(e){var t=T();if(e.type==='car')return t.evCar;if(e.type==='day')return t.evDay;if(e.type==='ms')return (typeof msText!=='undefined'?msText().activity:t.msDone);return e.text||''}
 function evDesc(e){var t=T();var parts=[];if(e.type==='ms'){var nm=e.mt||(e.mid!=null&&typeof msText!=='undefined'?(msText().defaults[e.mid]||''):'');if(nm)parts.push(nm);if(e.date)parts.push((typeof msText!=='undefined'?msText().activityDate+' ':'')+(typeof formatMsDate!=='undefined'?formatMsDate(e.date):e.date))}
-if(e.extra)parts.push(e.extra);parts.push(t.byX+(decName(e.by).name||e.by||''));return esc(parts.join(' • '))}
+if(e.extra)parts.push(e.extra);var byn=decName(e.by).name||e.by||'';if(byn)parts.push(t.byX+byn);return esc(parts.join(' • '))}
 function evTime(e){var d=new Date(e.at);var today=new Date();var same=d.toDateString()===today.toDateString();var hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return same?hh:d.toLocaleDateString(lang(),{day:'numeric',month:'short'})+' '+hh}
 window.__bbFeedV2=1;
 var feedView='log',feedShown=6;

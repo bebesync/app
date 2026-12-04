@@ -1232,26 +1232,26 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 54;</script>
-<script src="app-config.js?v=54"></script>
-<script src="migrate.js?v=54"></script>
-<script src="firebase-config.js?v=54"></script>
-<script src="sync.bundle.js?v=54"></script>
-<script src="sync-ui.js?v=54"></script>
-<script src="content.js?v=54"></script>
-<script src="export.js?v=54"></script>
-<script src="push.js?v=54"></script>
-<script src="quick.js?v=54"></script>
-<script src="sleep.js?v=54"></script>
-<script src="vitamins.js?v=54"></script>
-<script src="photo.js?v=54"></script>
-<script src="meds.js?v=54"></script>
-<script src="trial.js?v=54"></script>
-<script src="tip.js?v=54"></script>
-<script src="promo.js?v=54"></script>
-<script src="car.js?v=54"></script>
-<script src="admin-entry.js?v=54"></script>
-<script src="premium-ui.js?v=54"></script>
+<script>window.BB_VERSION = 55;</script>
+<script src="app-config.js?v=55"></script>
+<script src="migrate.js?v=55"></script>
+<script src="firebase-config.js?v=55"></script>
+<script src="sync.bundle.js?v=55"></script>
+<script src="sync-ui.js?v=55"></script>
+<script src="content.js?v=55"></script>
+<script src="export.js?v=55"></script>
+<script src="push.js?v=55"></script>
+<script src="quick.js?v=55"></script>
+<script src="sleep.js?v=55"></script>
+<script src="vitamins.js?v=55"></script>
+<script src="photo.js?v=55"></script>
+<script src="meds.js?v=55"></script>
+<script src="trial.js?v=55"></script>
+<script src="tip.js?v=55"></script>
+<script src="promo.js?v=55"></script>
+<script src="car.js?v=55"></script>
+<script src="admin-entry.js?v=55"></script>
+<script src="premium-ui.js?v=55"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};
@@ -1262,7 +1262,8 @@ function fill(){var p=document.getElementById('bio-support');if(!p)return;var m=
 var _c=window.changeLanguage;window.changeLanguage=function(l){_c(l);fill()};
 function boot(){fill();
  var fam=null;try{fam=localStorage.getItem('bbFamily')}catch(e){}
- if(!fam&&!/#join=/.test(location.hash)&&window.bbOpenFam)setTimeout(function(){window.bbOpenFam()},900)}
+ var prof=null;try{prof=localStorage.getItem('bbProfile')}catch(e){}
+ if(!fam&&prof&&!/#join=/.test(location.hash)&&window.bbOpenFam)setTimeout(function(){window.bbOpenFam()},900)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
