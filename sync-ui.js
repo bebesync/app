@@ -35,6 +35,7 @@ else if(S.fam){var ns=memberList();txt=t.chipLive+(ns.length?ns.map(fmtMember).j
 else txt=t.chipLocal;
 var st=el('syncStatus');if(st)st.textContent=txt;
 var ab=el('bbAddPerson');if(ab){ab.title=t.addTitle;ab.setAttribute('aria-label',t.addTitle)}
+bbUpdateBell();
 if(flash){clearTimeout(setChip._t);setChip._t=setTimeout(function(){setChip(false)},2800)}}
 /* family modal */
 function inviteUrl(){return location.href.split('#')[0].split('?')[0]+'#join='+S.fam}
@@ -230,16 +231,31 @@ PROF={name:name,gender:g,birth:birth,place:el('bpPlace').value.trim(),allergies:
 try{localStorage.setItem('bbProfile',JSON.stringify(PROF));localStorage.setItem('bbProfileSkip','1')}catch(e){}
 applyProfile();d.style.display='none';toast(p.pSaved);
 if(S.fam&&S.inited)BBSync.setBaby(PROF).catch(function(){})}}
+/* bell on the chip: status + one-tap enable/disable */
+function bbUpdateBell(){var b=el('bbBell');if(!b||!window.BBPush||!BBPush.state)return;BBPush.state().then(function(s){var t=BBPush.t();b.textContent=s==='on'?'\u{1F514}':(s==='blocked'?'\u{1F6AB}':'\u{1F515}');var lbl=s==='on'?t.on:(s==='off'?(t.off||t.on):(s==='blocked'?t.blocked:(s==='ios'?t.ios:(s==='nocfg'?t.noCfg:t.unsup))));b.title=lbl;b.setAttribute('aria-label',lbl)}).catch(function(){})}
+function bbBellTap(){
+  if(!S.fam){openFamModal();return}
+  if(!window.BBPush||!BBPush.state){openFamModal();return}
+  BBPush.state().then(function(s){var t=BBPush.t();
+    if(s==='on'){BBPush.off().then(function(){toast(t.off||'');bbUpdateBell()})}
+    else if(s==='off'){BBPush.on().then(function(){toast(t.on);bbUpdateBell()}).catch(function(e){var m=String(e&&e.message);toast(m==='denied'?t.blocked:(m==='nocfg'?t.noCfg:t.err));bbUpdateBell()})}
+    else{toast(s==='blocked'?t.blocked:(s==='ios'?t.ios:(s==='nocfg'?t.noCfg:t.unsup)))}
+  }).catch(function(){openFamModal()})
+}
 /* boot */
 function injectChip(){var badge=document.querySelector('.sync-badge');if(!badge)return;
-if(!el('bbAddPerson')){var b=document.createElement('button');b.id='bbAddPerson';b.className='bb-add';b.type='button';b.textContent='➕';b.onclick=function(e){e.stopPropagation();openFamModal()};badge.appendChild(b)}
-badge.addEventListener('click',openFamModal)}
+if(!el('bbBell')){var bl=document.createElement('button');bl.id='bbBell';bl.className='bb-add';bl.type='button';bl.textContent='\u{1F515}';bl.onclick=function(e){e.stopPropagation();bbBellTap()};badge.appendChild(bl)}
+if(!el('bbAddPerson')){var b=document.createElement('button');b.id='bbAddPerson';b.className='bb-add';b.type='button';b.textContent='\u2795';b.onclick=function(e){e.stopPropagation();
+  if(S.fam){var msg=T().invite+' '+inviteUrl();if(navigator.share){navigator.share({title:'BébéSync',text:msg,url:inviteUrl()}).catch(function(){})}else{openFamModal()}}
+  else{openFamModal()}};badge.appendChild(b)}
+badge.addEventListener('click',openFamModal);
+bbUpdateBell()}
 function injectEdit(){var bi=document.querySelector('.baby-info h2');if(!bi||el('bbEditProf'))return;var b=document.createElement('button');b.id='bbEditProf';b.className='bb-edit';b.type='button';b.textContent='✏️';b.onclick=function(){openProfModal(false)};bi.appendChild(b)}
 var _applyMsLanguage=window.applyMsLanguage;
 if(_applyMsLanguage)window.applyMsLanguage=function(){_applyMsLanguage();localizeWidgets();injectEdit();applyProfile();setChip();if(S.fam)renderFeed();else renderLocalEvents()};
 var WTXT={he:['עוד 20 דקות!','בטטה, גזר, אבוקדו'],en:['In 20 min!','Sweet potato, carrot, avocado'],es:['¡En 20 min!','Batata, zanahoria, aguacate'],ar:['بعد 20 دقيقة!','بطاطا حلوة، جزر، أفوكادو'],ru:['Через 20 мин!','Батат, морковь, авокадо'],fr:['Dans 20 min !','Patate douce, carotte, avocat']};
 function localizeWidgets(){var w=WTXT[lang()]||WTXT.he;var a=el('nextFeedTime'),b=el('w-tast-val');if(a)a.textContent=w[0];if(b)b.textContent=w[1]}
-function boot(){localizeWidgets();injectEdit();applyProfile();setChip();renderLocalEvents();
+function boot(){localizeWidgets();injectEdit();injectChip();applyProfile();setChip();renderLocalEvents();
 var ls=el('langSelect');if(ls)ls.addEventListener('change',function(){setTimeout(function(){if(window.BBPush)BBPush.refresh();localizeWidgets();injectEdit();setChip();applyProfile();if(S.fam)renderFeed();else renderLocalEvents()},50)});
 var m=location.hash.match(/#join=([A-Za-z0-9-]+)/);
 if(m){if(S.name){doJoin(m[1])}else{openFamModal();var c=el('bbCode');if(c)c.value=m[1]}}

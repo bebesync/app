@@ -30,6 +30,18 @@ function enable(){
 }
 function disable(){setWanted(false);var p=Promise.resolve();try{p=BBSync.removePush()}catch(e){}return p.catch(function(){}).then(function(){return getSub()}).then(function(s){return s&&s.unsubscribe()}).catch(function(){})}
 var api={
+  /* enable from any UI (the bell on the sync chip uses this) */
+  on:function(){return enable()},
+  /* current state: on, off, blocked, unsup, ios, nocfg */
+  state:function(){
+    if(!supported())return Promise.resolve(isIos()&&!standalone()?'ios':'unsup');
+    if(isIos()&&!standalone())return Promise.resolve('ios');
+    if(Notification.permission==='denied')return Promise.resolve('blocked');
+    if(!CFG.url||!CFG.key)return Promise.resolve('nocfg');
+    return getSub().then(function(s){return (s&&wanted()&&Notification.permission==='granted')?'on':'off'}).catch(function(){return 'off'})
+  },
+  /* localized strings for the current language */
+  t:function(){return T()},
   mount:function(body){
     if(!body)return;var old=document.getElementById('bbPushBox');if(old)old.remove();
     var t=T(),box=document.createElement('div');box.id='bbPushBox';box.className='bb-pushbox';
