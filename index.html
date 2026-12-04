@@ -674,6 +674,17 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 .bb-al-sub{font-size:12px;color:#8a7f78;margin:2px 0 8px}.bb-al-foods{display:flex;flex-wrap:wrap;gap:8px;max-height:38vh;overflow-y:auto}
 .bb-al-f{min-height:44px;padding:6px 14px;border:1.5px solid #E8B4A2;border-radius:22px;background:#fff;font-size:15px;color:#332C27;cursor:pointer;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .bb-al-f.on{background:#B87355;border-color:#B87355;color:#fff;font-weight:600}.bb-al-f small{font-size:11px;font-weight:500}.bb-al-note{font-size:11px;color:#8a7f78;margin-top:10px}
+.bb-feedtabs{display:flex;gap:6px;margin-bottom:10px}
+.bb-feedtabs button{flex:1;padding:8px 4px;border-radius:12px;border:1.5px solid #E8B4A2;background:#fff;color:#8A4B35;font:600 13px Rubik,system-ui,sans-serif;cursor:pointer}
+.bb-feedtabs button.on{background:#B87355;border-color:#B87355;color:#fff}
+.bb-day-head{font-size:13px;font-weight:700;color:#B8583A;margin:14px 0 2px;padding-top:10px;border-top:1px dashed #EAD7CC}
+.feed-item[data-bbv2]:first-of-type{border-top:0}
+.bb-more{width:100%;margin-top:10px}
+.bb-rep-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #F2EBE4;font-size:15px;color:#332C27}
+.bb-rep-row:last-child{border-bottom:0}
+.bb-rep-row .ic{font-size:20px;width:28px;text-align:center}
+.bb-rep-row .val{margin-inline-start:auto;font-weight:700}
+.bb-rep-empty{text-align:center;color:#8a7f78;font-size:14px;padding:18px 0}
 .bb-notif-btn{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:1.5px solid #C4694A;background:#fff;color:#8A4B35;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer}
 .bb-notif-btn.on{background:#B87355;border-color:#B87355;color:#fff}
 .bb-al-add{display:flex;gap:8px;margin-top:10px}.bb-al-add .bb-inp{flex:1;margin:0}.bb-al-addbtn{width:auto;padding:10px 18px;flex:none}
@@ -1072,7 +1083,7 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
     function isoToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     function formatMsDate(value){if(!value)return '';const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d,12).toLocaleDateString(document.getElementById('langSelect')?.value||'he')}
     function escapeMsText(value){const e=document.createElement('span');e.textContent=value;return e.innerHTML}
-    function renderMsActivity(){const feed=document.getElementById('feedList');feed.querySelectorAll('[data-ms-activity="true"]').forEach(e=>e.remove());msActivity.forEach(item=>{const row=document.createElement('div');row.className='feed-item';row.dataset.msActivity='true';const icon=document.createElement('div');icon.className='feed-icon';icon.textContent='🌟';const details=document.createElement('div');details.className='feed-details';const title=document.createElement('h4');title.textContent=item.title||msText().activity;const desc=document.createElement('p');const activityMilestone=item.milestoneId!=null?(msText().defaults[item.milestoneId]||item.milestone||''):(item.milestoneRaw||item.milestone||'');desc.textContent=activityMilestone+' • '+msText().activityDate+' '+formatMsDate(item.date);const time=document.createElement('div');time.className='feed-time';time.textContent=item.recordedAt||'';details.append(title,desc);row.append(icon,details,time);feed.prepend(row)})}
+    function renderMsActivity(){if(window.__bbFeedV2&&localStorage.getItem('bbFamily'))return;const feed=document.getElementById('feedList');feed.querySelectorAll('[data-ms-activity="true"]').forEach(e=>e.remove());msActivity.forEach(item=>{const row=document.createElement('div');row.className='feed-item';row.dataset.msActivity='true';const icon=document.createElement('div');icon.className='feed-icon';icon.textContent='🌟';const details=document.createElement('div');details.className='feed-details';const title=document.createElement('h4');title.textContent=item.title||msText().activity;const desc=document.createElement('p');const activityMilestone=item.milestoneId!=null?(msText().defaults[item.milestoneId]||item.milestone||''):(item.milestoneRaw||item.milestone||'');desc.textContent=activityMilestone+' • '+msText().activityDate+' '+formatMsDate(item.date);const time=document.createElement('div');time.className='feed-time';time.textContent=item.recordedAt||'';details.append(title,desc);row.append(icon,details,time);feed.prepend(row)})}
     function recordMsActivity(m,date){msActivity.push({milestone:localizedMsTitle(m),milestoneId:m.id,milestoneRaw:m.t,date,recordedAt:new Date().toLocaleTimeString(document.getElementById('langSelect')?.value||'he',{hour:'2-digit',minute:'2-digit'}),title:msText().activity});try{localStorage.setItem('bbMsActivity',JSON.stringify(msActivity))}catch(e){}renderMsActivity()}
     function openMsDate(index,mode){msEditingIndex=index;msDateMode=mode;const t=msText(),m=ms[index];document.getElementById('msDateTitle').textContent=mode==='complete'?t.completeTitle:t.editTitle;document.getElementById('msDatePrompt').textContent=t.prompt+' '+localizedMsTitle(m);document.getElementById('msDateInput').value=(mode==='edit'&&m.date)?m.date:isoToday();document.getElementById('msDateModal').classList.add('open')}
     function closeMsDate(){document.getElementById('msDateModal').classList.remove('open');msEditingIndex=null}
@@ -1221,26 +1232,26 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 53;</script>
-<script src="app-config.js?v=53"></script>
-<script src="migrate.js?v=53"></script>
-<script src="firebase-config.js?v=53"></script>
-<script src="sync.bundle.js?v=53"></script>
-<script src="sync-ui.js?v=53"></script>
-<script src="content.js?v=53"></script>
-<script src="export.js?v=53"></script>
-<script src="push.js?v=53"></script>
-<script src="quick.js?v=53"></script>
-<script src="sleep.js?v=53"></script>
-<script src="vitamins.js?v=53"></script>
-<script src="photo.js?v=53"></script>
-<script src="meds.js?v=53"></script>
-<script src="trial.js?v=53"></script>
-<script src="tip.js?v=53"></script>
-<script src="promo.js?v=53"></script>
-<script src="car.js?v=53"></script>
-<script src="admin-entry.js?v=53"></script>
-<script src="premium-ui.js?v=53"></script>
+<script>window.BB_VERSION = 54;</script>
+<script src="app-config.js?v=54"></script>
+<script src="migrate.js?v=54"></script>
+<script src="firebase-config.js?v=54"></script>
+<script src="sync.bundle.js?v=54"></script>
+<script src="sync-ui.js?v=54"></script>
+<script src="content.js?v=54"></script>
+<script src="export.js?v=54"></script>
+<script src="push.js?v=54"></script>
+<script src="quick.js?v=54"></script>
+<script src="sleep.js?v=54"></script>
+<script src="vitamins.js?v=54"></script>
+<script src="photo.js?v=54"></script>
+<script src="meds.js?v=54"></script>
+<script src="trial.js?v=54"></script>
+<script src="tip.js?v=54"></script>
+<script src="promo.js?v=54"></script>
+<script src="car.js?v=54"></script>
+<script src="admin-entry.js?v=54"></script>
+<script src="premium-ui.js?v=54"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};
