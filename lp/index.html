@@ -89,6 +89,20 @@ p.sub{color:var(--muted);font-size:17.5px;max-width:520px}
 .glow:before{content:"";position:absolute;inset:8% -10% 4% -10%;background:radial-gradient(closest-side,rgba(212,140,112,.35),rgba(212,140,112,0));z-index:0}
 .glow .phone{position:relative;z-index:1}
 
+
+.inst{background:#fff;border:2px solid var(--terra2);border-radius:30px;padding:24px 20px;box-shadow:0 18px 40px rgba(138,75,53,.16)}
+.inst-h{display:flex;gap:14px;align-items:center}
+.inst-ic{flex:none;width:56px;height:56px;border-radius:18px;background:linear-gradient(160deg,#B66F54,#D48C70);display:grid;place-items:center;font-size:28px}
+.inst h2{font-size:clamp(24px,6.4vw,32px);margin-bottom:2px}
+.inst p{color:var(--muted);font-size:15.5px;line-height:1.4}
+.inst-btn{margin:18px 0 6px;background:var(--terra);color:#fff;box-shadow:0 10px 24px rgba(194,122,94,.4)}
+.inst-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.os{background:var(--cream);border-radius:20px;padding:16px 18px}
+.os b{display:block;font-size:18px;margin-bottom:8px;color:var(--deep)}
+.os ol{margin:0;padding-inline-start:22px;display:grid;gap:6px;font-size:15.5px;font-weight:500}
+.os li::marker{color:var(--terra);font-weight:800}
+.k{display:inline-block;min-width:22px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:7px;padding:0 5px;font-weight:700}
+@media (min-width:820px){.inst-grid{grid-template-columns:1fr 1fr}.inst{padding:30px}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 14px;text-align:center;box-shadow:0 6px 18px rgba(138,75,53,.07)}
 .tile b{display:block;font-size:34px;margin-bottom:4px}
@@ -161,9 +175,9 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
     <p class="lead">כל המשפחה מסונכרנת. מתעדים בקבוק, הנקה, שינה וחיתול בלחיצה אחת, ואמא, אבא, סבתא והמטפלת רואים הכול באותו רגע, בלי &quot;מתי הוא אכל לאחרונה?&quot;</p>
     <div class="cta-row">
      <a class="btn btn-main" id="cta1" href="https://bebesync.app/" data-cta="hero">פתחו את האפליקציה בחינם <span class="arr">←</span></a>
-     <a class="btn btn-ghost" href="#how">איך מתחילים?</a>
+     <a class="btn btn-ghost" href="#install">📲 איך מתקינים? 10 שניות</a>
     </div>
-    <div class="ticks"><span>5 ימי ניסיון חינם</span><span>בלי הורדה מהחנות</span><span>עובד על כל טלפון</span></div>
+    <div class="ticks"><span>5 ימי ניסיון חינם</span><span>בלי הורדה מהחנות, נפתח מהקישור</span><span>עובד על כל טלפון</span></div>
    </div>
    <div class="hero-stage">
     <div class="phone hero-phone"><img src="s-home.webp" alt="מסך הבית של BébéSync" width="540" height="1170" fetchpriority="high"></div>
@@ -176,7 +190,20 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
 </header>
 
 <main>
-<section class="first">
+<section class="first" id="install">
+ <div class="wrap">
+  <div class="inst rv">
+   <div class="inst-h"><span class="inst-ic">📲</span><div><h2>בלי הורדה מהחנות</h2><p>נפתח ישר מהקישור. ואם רוצים אייקון על מסך הבית, זה לוקח עשר שניות.</p></div></div>
+   <a class="btn btn-main inst-btn" href="https://bebesync.app/" data-cta="install">פתחו את האפליקציה עכשיו <span class="arr">←</span></a>
+   <div class="inst-grid">
+    <div class="os"><b>📱 iPhone</b><ol><li>פותחים את הקישור ב-Safari</li><li>לוחצים על כפתור השיתוף <span class="k">⬆︎</span></li><li>בוחרים &quot;הוסף למסך הבית&quot;</li></ol></div>
+    <div class="os"><b>🤖 Android</b><ol><li>פותחים את הקישור ב-Chrome</li><li>לוחצים &quot;התקן אפליקציה&quot; כשמופיע</li><li>או: תפריט <span class="k">⋮</span> ואז &quot;הוסף למסך הבית&quot;</li></ol></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
  <div class="wrap feat rv">
   <div>
    <div class="eyebrow">סנכרון בין ההורים</div>
@@ -251,7 +278,7 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
     <li>6 שפות: עברית, English, Español, العربية, Русский, Français</li>
    </ul>
    <a class="btn btn-main" href="https://bebesync.app/" data-cta="price">התחילו ניסיון חינם <span class="arr">←</span></a>
-   <div class="abroad">גרים בחו״ל? המחיר מוצג גם ב-$4.99 וב-€4.99 לחודש.</div>
+   <div class="abroad">גרים בחו״ל? המחיר מוצג גם ב-$5.99 וב-€5.99 לחודש.</div>
   </div>
  </div>
 </section>
@@ -267,10 +294,6 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
    <div class="step"><div class="n">2</div><div><b>מוסיפים את שם התינוק</b><span>ומתחילים לרשום. אפשר לשנות שפה בכל רגע.</span></div></div>
    <div class="step"><div class="n">3</div><div><b>מזמינים את המשפחה</b><span>קוד קצר, וכולם רואים את אותו יומן.</span></div></div>
   </div>
-  <details class="rv">
-   <summary>📲 רוצים אייקון על מסך הבית?</summary>
-   <p><b>אייפון (Safari):</b> לוחצים על כפתור השיתוף ואז &quot;הוסף למסך הבית&quot;.<br><b>אנדרואיד (Chrome):</b> תפריט שלוש הנקודות ואז &quot;התקן אפליקציה&quot; או &quot;הוסף למסך הבית&quot;.</p>
-  </details>
  </div>
 </section>
 

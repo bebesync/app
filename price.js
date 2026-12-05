@@ -1,6 +1,6 @@
 /* BébéSync v63/v64: one price in one currency. Default follows the display language, the user can switch. Stored on this device only (bbCur). */
 (function(){
-  var P={ILS:19.9,USD:4.99,EUR:4.99};
+  var P={ILS:19.9,USD:5.99,EUR:5.99};
   var SYM={ILS:'₪',USD:'$',EUR:'€'};
   var LOC={he:'he-IL',en:'en-US',es:'es-ES',ar:'ar-u-nu-latn',ru:'ru-RU',fr:'fr-FR'};
   var PER={he:'לחודש',en:'per month',es:'al mes',ar:'شهرياً',ru:'в месяц',fr:'par mois'};
