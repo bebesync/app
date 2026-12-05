@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v64';
+const CACHE = 'bebesync-v65';
 const ASSETS = [
   '.',
   'index.html',
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
   if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || u.includes('firebase')) return;
   if (u.includes('tip.json')) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request, { cache: 'no-cache' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }).catch(() => caches.match('index.html')));
+    event.respondWith(fetch(event.request, { cache: 'no-cache' }).then((r) => { if (u.includes('/lp/')) return r; const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }).catch(() => caches.match('index.html')));
     return;
   }
   /* v26: same-origin files are network-first and bypass the browser HTTP cache (GitHub Pages
