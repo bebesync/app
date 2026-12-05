@@ -1238,8 +1238,10 @@ fr:{link:'📄 Abonnement et conditions',title:'Abonnement et conditions',close:
 function L(){var e=document.getElementById('langSelect');return (e&&e.value)||'he'}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function email(){var e=(window.BB_SUPPORT_EMAIL||'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)?e:''}
+var PXR=/(?:[₪€$]\s?\d+\.\d\d|\d+\.\d\d\s?[₪€$])(?:\s?\/\s?(?:[₪€$]\s?\d+\.\d\d|\d+\.\d\d\s?[₪€$])){2}|19\.90 شيكل أو 4\.99 يورو أو 4\.99 دولار/;
+function px(s){return window.BBPrice?String(s).replace(PXR,BBPrice.fmt()):s}
 function build(){var t=TT[L()]||TT.he,html='';
- for(var i=0;i<6;i++)html+='<h4 class="bb-th">'+esc(t.h[i])+'</h4><p class="bb-tp">'+esc(t.b[i])+'</p>';
+ for(var i=0;i<6;i++)html+='<h4 class="bb-th">'+esc(t.h[i])+'</h4><p class="bb-tp">'+esc(px(t.b[i]))+'</p>';
  var m=email();if(m)html+='<h4 class="bb-th">'+esc(t.h[6])+'</h4><p class="bb-tp">'+esc(t.b[6])+' <a href="mailto:'+esc(m)+'" dir="ltr">'+esc(m)+'</a></p>';
  return html}
 function open(){var t=TT[L()]||TT.he;var d=document.getElementById('bbTerms');if(!d){d=document.createElement('div');d.id='bbTerms';d.className='bb-terms';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);d.addEventListener('click',function(e){if(e.target===d)d.style.display='none'})}
@@ -1252,27 +1254,27 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 63;</script>
-<script src="app-config.js?v=63"></script>
-<script src="price.js?v=63"></script>
-<script src="migrate.js?v=63"></script>
-<script src="firebase-config.js?v=63"></script>
-<script src="sync.bundle.js?v=63"></script>
-<script src="sync-ui.js?v=63"></script>
-<script src="content.js?v=63"></script>
-<script src="export.js?v=63"></script>
-<script src="push.js?v=63"></script>
-<script src="quick.js?v=63"></script>
-<script src="sleep.js?v=63"></script>
-<script src="vitamins.js?v=63"></script>
-<script src="photo.js?v=63"></script>
-<script src="meds.js?v=63"></script>
-<script src="trial.js?v=63"></script>
-<script src="tip.js?v=63"></script>
-<script src="promo.js?v=63"></script>
-<script src="car.js?v=63"></script>
-<script src="admin-entry.js?v=63"></script>
-<script src="premium-ui.js?v=63"></script>
+<script>window.BB_VERSION = 64;</script>
+<script src="app-config.js?v=64"></script>
+<script src="price.js?v=64"></script>
+<script src="migrate.js?v=64"></script>
+<script src="firebase-config.js?v=64"></script>
+<script src="sync.bundle.js?v=64"></script>
+<script src="sync-ui.js?v=64"></script>
+<script src="content.js?v=64"></script>
+<script src="export.js?v=64"></script>
+<script src="push.js?v=64"></script>
+<script src="quick.js?v=64"></script>
+<script src="sleep.js?v=64"></script>
+<script src="vitamins.js?v=64"></script>
+<script src="photo.js?v=64"></script>
+<script src="meds.js?v=64"></script>
+<script src="trial.js?v=64"></script>
+<script src="tip.js?v=64"></script>
+<script src="promo.js?v=64"></script>
+<script src="car.js?v=64"></script>
+<script src="admin-entry.js?v=64"></script>
+<script src="premium-ui.js?v=64"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};

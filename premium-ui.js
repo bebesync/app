@@ -14,7 +14,7 @@
     '.premium-banner h4{font-size:16px!important;margin:0 0 4px!important}.premium-banner p{font-size:13px!important;margin:0!important}'+
     '.premium-banner .bb-soon{display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);border-radius:12px;padding:3px 12px}'+
     '.premium-banner .premium-btn{width:100%;max-width:280px;padding:11px 16px!important;font-size:15px!important;border-radius:14px!important;font-family:inherit}'+
-    '#bbFoot{text-align:center;margin:14px 0 6px;padding-bottom:96px}#bbFoot a{color:#B8583A;font-size:13px;text-decoration:underline;font-family:inherit}';
+    '#bbFoot{text-align:center;margin:14px 0 6px;padding-bottom:4px}#bbFoot a{color:#B8583A;font-size:13px;text-decoration:underline;font-family:inherit}';
     document.head.appendChild(s)}
   function apply(){
     var x=X[lang()];css();
