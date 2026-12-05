@@ -90,7 +90,9 @@
   window.openModal = function (t) { type = t; _open(t); build(); };
   var _save = window.saveActivity;
   window.saveActivity = function () {
-    var inp = document.getElementById('actionDetail'), qt = quickText();
+    var inp = document.getElementById('actionDetail');
+    if ((type === 'bottle' || type === 'pump') && !wheelVal && !(inp && inp.value.trim())) wheelVal = VDEF;
+    var qt = quickText();
     if (inp && qt) inp.value = [qt, inp.value.trim()].filter(Boolean).join(' • ');
     _save(); build();
   };
