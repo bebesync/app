@@ -167,14 +167,41 @@
     var b = document.getElementById('bbTrialBar');
     document.body.style.paddingTop = b.offsetHeight + 'px';
   }
+  /* v63: real pay screen: benefits, one price in one currency (switchable), pay, contact, re-check. */
+  var LK = {
+    he: { sub: 'הניסיון החינמי הסתיים. הנתונים שלכם שמורים ולא נמחקו.', what: 'מה כלול ב-Premium', soon: 'התשלום ייפתח בקרוב', b: ['סנכרון משפחתי חי בין כל המטפלים', 'התראות כשמישהו מהמשפחה מתעד', 'דוחות יומיים ושבועיים ב-PDF', 'תיעוד מהיר: האכלה, שינה, החתלה, טעימות, ויטמינים ותרופות', 'יומן אבני דרך והתפתחות'] },
+    en: { sub: 'The free trial has ended. Your data is saved and has not been deleted.', what: 'What Premium includes', soon: 'Payment opens soon', b: ['Live family sync between everyone who helps', 'Notifications when a family member logs something', 'Daily and weekly PDF reports', 'Quick logging: feeds, sleep, diapers, foods, vitamins and medicines', 'Milestones and development log'] },
+    es: { sub: 'La prueba gratuita ha terminado. Tus datos están guardados y no se han borrado.', what: 'Qué incluye Premium', soon: 'El pago abrirá pronto', b: ['Sincronización familiar en vivo entre todos los cuidadores', 'Avisos cuando alguien de la familia registra algo', 'Informes diarios y semanales en PDF', 'Registro rápido: tomas, sueño, pañales, comidas, vitaminas y medicamentos', 'Hitos y diario de desarrollo'] },
+    ar: { sub: 'انتهت الفترة التجريبية المجانية. بياناتكم محفوظة ولم تُحذف.', what: 'ماذا يشمل Premium', soon: 'الدفع سيُفتح قريباً', b: ['مزامنة عائلية مباشرة بين كل من يعتني بالطفل', 'إشعارات عندما يسجّل أحد أفراد العائلة شيئاً', 'تقارير يومية وأسبوعية بصيغة PDF', 'تسجيل سريع: الرضاعة، النوم، الحفاضات، الأكل، الفيتامينات والأدوية', 'سجل المراحل والتطور'] },
+    ru: { sub: 'Бесплатный период закончился. Ваши данные сохранены и не удалены.', what: 'Что входит в Premium', soon: 'Оплата скоро откроется', b: ['Семейная синхронизация в реальном времени', 'Уведомления, когда кто-то из семьи что-то записывает', 'Дневные и недельные отчёты в PDF', 'Быстрые записи: кормление, сон, подгузники, прикорм, витамины и лекарства', 'Журнал важных этапов развития'] },
+    fr: { sub: 'L’essai gratuit est terminé. Vos données sont conservées et n’ont pas été supprimées.', what: 'Ce que comprend Premium', soon: 'Le paiement ouvrira bientôt', b: ['Synchro familiale en direct entre tous les proches', 'Notifications quand un proche note quelque chose', 'Rapports quotidiens et hebdomadaires en PDF', 'Saisie rapide : repas, sommeil, couches, aliments, vitamines et médicaments', 'Journal des étapes et du développement'] }
+  };
   function showLock(f) {
-    var t = T(); var mail = window.BB_SUPPORT_EMAIL || '';
-    mk('bbLock', OVER + 'background:#FBF3EA;z-index:100001;',
-      '<div style="' + CARD + 'box-shadow:none;text-align:center"><div style="font-size:46px">🔒</div><h2 style="margin:6px 0 10px;color:#B8583A">' + esc(t.lockT) + '</h2>' +
-      '<p style="font-size:16px;line-height:1.55;margin:0 0 14px">' + esc(t.lockD) + '</p>' +
-      '<button id="bbLockPay" style="' + BTN + 'background:#C4694A;color:#fff">💳 ' + esc(t.pay) + '</button>' +
-      (mail ? '<a href="mailto:' + esc(mail) + '" style="' + BTN + 'background:#fff;color:#B8583A;border:1.5px solid #E5CDBF;text-decoration:none;box-sizing:border-box">' + esc(t.contact) + '</a>' : '') +
-      '<button id="bbLockRe" style="' + BTN + 'background:#fff;color:#B8583A;border:1.5px solid #E5CDBF">' + esc(t.recheck) + '</button></div>');
+    var t = T(); var mail = window.BB_SUPPORT_EMAIL || ''; var k = LK[lang()];
+    var price = window.BBPrice;
+    var list = k.b.map(function (x) { return '<li style="display:flex;gap:10px;align-items:flex-start;margin:0 0 9px;line-height:1.45"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:#C4694A;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px">✓</span><span>' + esc(x) + '</span></li>'; }).join('');
+    mk('bbLock', OVER + 'background:#FBF3EA;z-index:100001;align-items:flex-start;overflow:auto;',
+      '<div style="' + CARD + 'box-shadow:none;background:transparent;padding:18px 6px 28px;max-height:none;overflow:visible">' +
+      '<div style="text-align:center"><div style="width:72px;height:72px;margin:0 auto 8px;border-radius:50%;background:linear-gradient(135deg,#E8A98E,#C4694A);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 8px 20px rgba(196,105,74,.35)">🔒</div>' +
+      '<h2 style="margin:6px 0 6px;color:#B8583A;font-size:24px">' + esc(t.lockT) + '</h2>' +
+      '<p style="font-size:15px;line-height:1.55;margin:0 0 16px;color:#5A4338">' + esc(k.sub) + '</p></div>' +
+      '<div style="background:#fff;border-radius:22px;padding:18px 18px 8px;box-shadow:0 6px 20px rgba(120,70,50,.12);margin-bottom:14px">' +
+      '<div style="font-weight:700;font-size:16px;color:#3B2A22;margin-bottom:12px">✨ ' + esc(k.what) + '</div><ul style="list-style:none;margin:0;padding:0;font-size:15px">' + list + '</ul></div>' +
+      '<div style="background:linear-gradient(160deg,#D98466,#B8583A);color:#fff;border-radius:22px;padding:18px;text-align:center;box-shadow:0 8px 22px rgba(184,88,58,.35)">' +
+      '<div id="bbLockPrice" style="font-size:32px;font-weight:700"></div><div id="bbLockRen" style="font-size:13px;opacity:.92;margin-top:2px"></div><div id="bbLockCur"></div>' +
+      '<button id="bbLockPay" style="' + BTN + 'background:#fff;color:#B8583A;margin-top:12px">💳 ' + esc(t.pay) + '</button>' +
+      '<div style="font-size:12px;opacity:.9;margin-top:6px">' + esc(k.soon) + '</div></div>' +
+      (mail ? '<a href="mailto:' + esc(mail) + '" style="' + BTN + 'background:#fff;color:#B8583A;border:1.5px solid #E5CDBF;text-decoration:none;box-sizing:border-box;text-align:center">' + esc(t.contact) + '</a>' : '') +
+      '<button id="bbLockRe" style="' + BTN + 'background:transparent;color:#B8583A;border:1.5px solid #E5CDBF">' + esc(t.recheck) + '</button></div>');
+    function draw() { var pe = document.getElementById('bbLockPrice'); if (pe && price) { pe.textContent = price.line(); document.getElementById('bbLockRen').textContent = price.renew(); } }
+    if (price) {
+      draw();
+      var host = document.getElementById('bbLockCur'); var ch; var restyle; ch = price.chips(function () { draw(); restyle(); });
+      /* chips are styled for a light card: restyle for the terracotta card */
+      host.appendChild(ch);
+      restyle = function () { Array.prototype.forEach.call(ch.children, function (b) { var on = b.getAttribute('aria-checked') === 'true'; b.style.background = on ? '#fff' : 'rgba(255,255,255,.14)'; b.style.color = on ? '#B8583A' : '#fff'; b.style.borderColor = on ? '#fff' : 'rgba(255,255,255,.5)'; }); };
+      restyle();
+    }
     document.getElementById('bbLockRe').onclick = function () { check(); };
     document.getElementById('bbLockPay').onclick = function () { if (window.premiumInfo) window.premiumInfo(); };
   }

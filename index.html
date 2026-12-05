@@ -685,8 +685,15 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 .bb-rep-row .ic{font-size:20px;width:28px;text-align:center}
 .bb-rep-row .val{margin-inline-start:auto;font-weight:700}
 .bb-rep-empty{text-align:center;color:#8a7f78;font-size:14px;padding:18px 0}
-.bb-notif-btn{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;border:1.5px solid #C4694A;background:#fff;color:#8A4B35;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer}
-.bb-notif-btn.on{background:#B87355;border-color:#B87355;color:#fff}
+.bb-notif-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:10px 14px;border-radius:14px;border:1.5px solid #E5CDBF;background:#fff;color:#8A4B35;font:700 14px Rubik,system-ui,sans-serif;cursor:pointer}
+.bb-notif-btn .bb-nr{display:flex;align-items:center;gap:8px}
+.bb-notif-btn .bb-nst{font-size:13px;font-weight:600;color:#9A857A}
+.bb-notif-btn .bb-sw{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:#D9CBC1;transition:background .2s}
+.bb-notif-btn .bb-sw i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .2s}
+.bb-notif-btn.on{border-color:#C4694A}
+.bb-notif-btn.on .bb-nst{color:#2E7D32}
+.bb-notif-btn.on .bb-sw{background:#C4694A}
+.bb-notif-btn.on .bb-sw i{inset-inline-start:21px}
 .bb-al-add{display:flex;gap:8px;margin-top:10px}.bb-al-add .bb-inp{flex:1;margin:0}.bb-al-addbtn{width:auto;padding:10px 18px;flex:none}
 
 .bb-fc{margin:2px 0 6px;padding:14px 16px;border-radius:22px;background:#FFF9F2;border:1.5px solid #F1D9CC;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -1245,26 +1252,27 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 62;</script>
-<script src="app-config.js?v=62"></script>
-<script src="migrate.js?v=62"></script>
-<script src="firebase-config.js?v=62"></script>
-<script src="sync.bundle.js?v=62"></script>
-<script src="sync-ui.js?v=62"></script>
-<script src="content.js?v=62"></script>
-<script src="export.js?v=62"></script>
-<script src="push.js?v=62"></script>
-<script src="quick.js?v=62"></script>
-<script src="sleep.js?v=62"></script>
-<script src="vitamins.js?v=62"></script>
-<script src="photo.js?v=62"></script>
-<script src="meds.js?v=62"></script>
-<script src="trial.js?v=62"></script>
-<script src="tip.js?v=62"></script>
-<script src="promo.js?v=62"></script>
-<script src="car.js?v=62"></script>
-<script src="admin-entry.js?v=62"></script>
-<script src="premium-ui.js?v=62"></script>
+<script>window.BB_VERSION = 63;</script>
+<script src="app-config.js?v=63"></script>
+<script src="price.js?v=63"></script>
+<script src="migrate.js?v=63"></script>
+<script src="firebase-config.js?v=63"></script>
+<script src="sync.bundle.js?v=63"></script>
+<script src="sync-ui.js?v=63"></script>
+<script src="content.js?v=63"></script>
+<script src="export.js?v=63"></script>
+<script src="push.js?v=63"></script>
+<script src="quick.js?v=63"></script>
+<script src="sleep.js?v=63"></script>
+<script src="vitamins.js?v=63"></script>
+<script src="photo.js?v=63"></script>
+<script src="meds.js?v=63"></script>
+<script src="trial.js?v=63"></script>
+<script src="tip.js?v=63"></script>
+<script src="promo.js?v=63"></script>
+<script src="car.js?v=63"></script>
+<script src="admin-entry.js?v=63"></script>
+<script src="premium-ui.js?v=63"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};
