@@ -27,7 +27,7 @@ h+='</table>';
 /* events newest first -> group by day */
 var ended={};(D.events||[]).forEach(function(e){if(e.type==='sleep'&&e.mkey==='end'&&e.mid!=null)ended[e.mid]=1});
 var _n0=new Date(),_from=new Date(_n0.getFullYear(),_n0.getMonth(),_n0.getDate()).getTime()-(days-1)*86400000;
-var ev=(D.events||[]).filter(function(e){return e.at&&e.at>=_from&&!(e.type==='sleep'&&e.mkey==='start'&&ended[e.mid])}).slice().sort(function(a,b){return b.at-a.at});
+var ev=(D.events||[]).filter(function(e){return e.at&&e.at>=_from&&!(e.type==='tasting'&&e.mkey==='mark')&&!(e.type==='sleep'&&e.mkey==='start'&&ended[e.mid])}).slice().sort(function(a,b){return b.at-a.at});
 var msT=(typeof msText==='function')?msText():null;
 function evName(e){if(e.type==='ms'){var nm=e.mt||(e.mid!=null&&msT?(msT.defaults[e.mid]||''):'');return {w:t.types.ms,d:[nm,e.date?(t.date+' '+(typeof formatMsDate==='function'?formatMsDate(e.date):e.date)):''].filter(Boolean).join(' - ')}}
 var w=(e.type==='vit'||e.type==='med')?(e.text||t.types[e.type]):(t.types[e.type]||e.text||e.type);return {w:w,d:e.extra||(e.type==='bottle'?NOAMT[l]:'')}}
