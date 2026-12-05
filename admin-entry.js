@@ -7,11 +7,11 @@
   var on='';try{if(/[?&]admin=1(&|$)/.test(location.search))localStorage.setItem('bbAdminUI','1');on=localStorage.getItem('bbAdminUI')||''}catch(e){}
   if(OWN.indexOf(fam)<0&&on!=='1')return;
   function add(){
-    if(document.getElementById('bbAdminLink'))return true;
-    var badge=document.querySelector('.sync-badge');if(!badge||!badge.parentNode)return false;
-    var a=document.createElement('a');a.id='bbAdminLink';a.href='admin.html';a.textContent='⚙️ ניהול';
-    a.style.cssText='display:inline-block;margin:8px 6px 0;padding:6px 14px;border-radius:16px;background:#fff;color:#B8583A;border:1.5px solid #E5CDBF;font-size:14px;font-weight:700;text-decoration:none;font-family:inherit';
-    badge.parentNode.insertBefore(a,badge.nextSibling);return true;
+    if(document.getElementById('t-admin'))return true;
+    var nav=document.querySelector('.nav-tabs');if(!nav)return false;
+    var a=document.createElement('button');a.id='t-admin';a.className='tab-btn';a.type='button';a.textContent='⚙️ ניהול';
+    a.onclick=function(){location.href='admin.html'};
+    nav.appendChild(a);return true;
   }
   var n=0,iv=setInterval(function(){if(add()||++n>20)clearInterval(iv)},500);
 })();

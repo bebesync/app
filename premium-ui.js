@@ -40,10 +40,14 @@
     var b=document.createElement('div');b.dir=x.dir;b.style.cssText='background:#FFFAF5;border-radius:22px;padding:24px 22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;color:#3B2A22';
     var ic=document.createElement('div');ic.textContent='🎁';ic.style.cssText='font-size:34px;margin-bottom:6px';
     var h=document.createElement('h3');h.textContent=m[0];h.style.cssText='margin:0 0 8px;font-size:21px;color:#B8583A';
-    var p=document.createElement('p');p.textContent=m[1];p.style.cssText='margin:0 0 16px;font-size:16px;line-height:1.55;color:#5A4338';
+    var p=document.createElement('p');p.textContent=m[1];p.style.cssText='margin:0 0 14px;font-size:16px;line-height:1.55;color:#5A4338';
     var c=document.createElement('button');c.textContent=m[2];c.style.cssText='display:block;width:100%;background:#C4694A;color:#fff;border:0;border-radius:14px;padding:12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer';
+    var pr=document.createElement('div');pr.style.cssText='margin:0 0 14px';
+    if(window.BBPrice){var pv=document.createElement('div');pv.style.cssText='font-size:26px;font-weight:700;color:#3B2A22';var pn=document.createElement('div');pn.style.cssText='font-size:13px;color:#8A6A5A;margin-top:2px';
+      var upd=function(){pv.textContent=BBPrice.line();pn.textContent=BBPrice.renew();apply()};
+      upd();pr.appendChild(pv);pr.appendChild(pn);pr.appendChild(BBPrice.chips(upd))}
     c.onclick=function(){o.remove()};o.addEventListener('click',function(e){if(e.target===o)o.remove()});
-    b.appendChild(ic);b.appendChild(h);b.appendChild(p);b.appendChild(c);o.appendChild(b);document.body.appendChild(o)}
+    b.appendChild(ic);b.appendChild(h);b.appendChild(p);b.appendChild(pr);b.appendChild(c);o.appendChild(b);document.body.appendChild(o)}
   window.premiumInfo=function(){
     /* still inside the trial, and not on the lock screen: explain instead of the pay sheet */
     if(window.__bbTrialSt==='trial'&&!document.getElementById('bbLock'))return trialMsg();
