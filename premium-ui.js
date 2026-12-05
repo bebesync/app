@@ -50,7 +50,10 @@
     b.appendChild(ic);b.appendChild(h);b.appendChild(p);b.appendChild(pr);b.appendChild(c);o.appendChild(b);document.body.appendChild(o)}
   window.premiumInfo=function(){
     /* still inside the trial, and not on the lock screen: explain instead of the pay sheet */
-    if(window.__bbTrialSt==='trial'&&!document.getElementById('bbLock'))return trialMsg();
+    var fm='';try{fm=localStorage.getItem('bbFamily')||''}catch(e){}
+    var ts=window.__bbTrialSt;
+    /* checkout is not live: anyone with a family who is not locked out or already paid sees the trial message (also owner/exempt families, and when the status check has not finished or failed) */
+    if(fm&&ts!=='expired'&&ts!=='paid'&&!document.getElementById('bbLock'))return trialMsg();
     var x=X[lang()];
     var old=document.getElementById('bbSoonOv');if(old)old.remove();
     var o=document.createElement('div');o.id='bbSoonOv';o.style.cssText='position:fixed;inset:0;z-index:100005;background:rgba(59,42,34,.55);display:flex;align-items:center;justify-content:center;padding:20px';
