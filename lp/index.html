@@ -109,6 +109,11 @@ p.sub{color:var(--muted);font-size:17.5px;max-width:520px}
 .tile span{font-weight:600;font-size:16px}
 .tile small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 
+.duo{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;box-shadow:0 10px 26px rgba(138,75,53,.1)}
+.dcard h3{font-size:21px;margin:12px 0 6px;color:var(--deep)}
+.dcard p{color:var(--muted);font-size:15.5px;line-height:1.5}
+@media (min-width:820px){.duo{grid-template-columns:1fr 1fr}}
 /* price */
 .price{margin-top:30px;background:linear-gradient(160deg,#B66F54,#D48C70);color:#fff;border-radius:32px;padding:34px 24px;text-align:center;box-shadow:0 20px 44px rgba(138,75,53,.3);position:relative;overflow:hidden}
 .price:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1);top:-80px;left:-60px}
@@ -213,9 +218,24 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
     <li><i>🔗</i>מחברים בן/בת זוג וסבתא בקוד קצר</li>
     <li><i>⏱️</i>רואים מי רשם מה ומתי</li>
     <li><i>✏️</i>אפשר לתקן סכום או שעה אחרי הרישום</li>
+    <li><i>🚗</i>יצא מהרכב או הגיע לגן? לחיצה אחת מעדכנת את כל המשפחה</li>
+    <li><i>🌞</i>ויטמינים ותרופות: מסמנים בנגיעה, וכולם רואים</li>
    </ul>
   </div>
   <div class="phone-col glow"><div class="phone"><img src="s-feed.webp" alt="יומן פעילויות משותף" width="540" height="1170"></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <div class="rv">
+   <div class="eyebrow">ליום-יום של הורים</div>
+   <h2>עוד שני כפתורים שעושים סדר ביום.</h2>
+  </div>
+  <div class="duo rv">
+   <div class="dcard"><div class="inst-ic">🚗</div><h3>רכב וגן</h3><p>בדרך לגן או בחזרה? לוחצים "יצא מהרכב" או "הגיע לגן", והעדכון מגיע לכל המשפחה באותו רגע.</p></div>
+   <div class="dcard"><div class="inst-ic">🌞</div><h3>ויטמינים ותרופות</h3><p>מסמנים בנגיעה שהתינוק קיבל, והסימון מופיע אצל כל מי שמחובר למשפחה.</p></div>
+  </div>
  </div>
 </section>
 
@@ -232,8 +252,8 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
    <div class="tile"><b>🌙</b><span>שינה</span><small>התחלה וסיום</small></div>
    <div class="tile"><b>👶</b><span>חיתולים</span><small>בלחיצה</small></div>
    <div class="tile"><b>🥑</b><span>טעימות</span><small>מזונות ראשונים</small></div>
-   <div class="tile"><b>🌞</b><span>ויטמינים</span><small>ותרופות</small></div>
-   <div class="tile"><b>🚗</b><span>רכב וגן</span><small>תזכורת לכל המשפחה</small></div>
+   <div class="tile"><b>🌞</b><span>ויטמינים</span><small>ותרופות, בסימון אחד</small></div>
+   <div class="tile"><b>🚗</b><span>רכב וגן</span><small>לחיצה מעדכנת את כולם</small></div>
    <div class="tile"><b>🌟</b><span>אבני דרך</span><small>14 רגעים ראשונים</small></div>
   </div>
  </div>
