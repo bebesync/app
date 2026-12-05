@@ -212,7 +212,7 @@
   function check() {
     var f = fam();
     if (!f || BUSY) return Promise.resolve();
-    if (isExempt(f)) { clearUI(); rm('bbReg'); return Promise.resolve(); }
+    if (isExempt(f)) { window.__bbTrialSt = 'exempt'; clearUI(); rm('bbReg'); return Promise.resolve(); }
     var pending = ls('bbRegPending') === f;
     if (!CFG.lock && !CFG.askExisting && !pending) return Promise.resolve();
     BUSY = true;
@@ -226,6 +226,7 @@
       ls('bbRegPending', null);
       if (!CFG.lock) return;
       var st = status(f, r.data, null);
+      window.__bbTrialSt = st.s;
       rm('bbReg');
       if (st.s === 'expired') { rm('bbTrialBar'); showLock(f); }
       else if (st.s === 'trial') { rm('bbLock'); if (st.elapsed >= CFG.remindAfterDays * DAY) showBanner(st); else rm('bbTrialBar'); }
