@@ -1,3 +1,4 @@
+try{localStorage.removeItem('bbMem')}catch(e){}
 /* BébéSync family sync UI layer */
 (function(){
 "use strict";
@@ -381,7 +382,7 @@ function bootConnect(){S.state='connecting';setChip();renderFeed();
 /* v25: if init is still not done after 8s, the device's IndexedDB cache is probably stuck (seen in iOS home-screen apps).
    Switch this device to the in-memory cache once and restart. Local entries are kept by the existing local queue. */
 var hang=setTimeout(function(){if(S.inited)return;var tried=false;try{tried=sessionStorage.getItem('bbMemTry')==='1'}catch(e){}
-if(tried)return;try{sessionStorage.setItem('bbMemTry','1');localStorage.setItem('bbMem','1')}catch(e){return}location.reload()},8000);
+if(tried)return;try{sessionStorage.setItem('bbMemTry','1');sessionStorage.setItem('bbMem','1')}catch(e){return}location.reload()},8000);
 var to=setTimeout(function(){if(S.state==='connecting'){S.state='offline';setChip()}},15000);ensureInit().then(function(){clearTimeout(to);clearTimeout(hang);BBSync.start(S.fam);S.state='live';setChip();migrateLocalSafe()}).catch(function(){clearTimeout(to);clearTimeout(hang);S.state='offline';setChip()})}
 if(S.fam)bootConnect();
 document.addEventListener('visibilitychange',function(){if(document.hidden||!S.fam||S.state!=='offline')return;var last=0;try{last=Number(sessionStorage.getItem('bbVisReload')||0)}catch(e){}if(Date.now()-last<600000)return;try{sessionStorage.setItem('bbVisReload',String(Date.now()))}catch(e){}location.reload()});

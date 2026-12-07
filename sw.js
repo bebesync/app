@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v71';
+const CACHE = 'bebesync-v72';
 const ASSETS = [
   '.',
   'index.html',
@@ -52,26 +52,34 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/* v72: network-first, but give up after 4s so a weak connection falls back to the cached copy */
+let slowUntil = 0; /* after one timeout, serve cached copies instantly for 2 minutes so a dead link does not cost 4s per file */
+function tmo(p, ms) { if (!ms) return p; p.catch(() => {}); return Promise.race([p, new Promise((_, rj) => setTimeout(() => { slowUntil = Date.now() + 120000; rj(new Error('timeout')); }, ms))]); }
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const u = event.request.url;
-  if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || u.includes('firebase')) return;
+  if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || (u.includes('firebase') && new URL(u).origin !== location.origin)) return; /* v72: firebase-config.js is our own file and must work offline */
   if (u.includes('tip.json')) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request, { cache: 'no-cache' }).then((r) => { if (u.includes('/lp/')) return r; const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }).catch(() => caches.match('index.html')));
+    if (Date.now() < slowUntil && !u.includes('/lp/')) { event.respondWith(caches.match('index.html').then((c) => c || fetch(event.request))); return; }
+    event.respondWith(tmo(fetch(event.request, { cache: 'no-cache' }).then((r) => { if (u.includes('/lp/')) return r; const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }), u.includes('/lp/') ? 0 : 4000).catch(() => caches.match('index.html')));
     return;
   }
   /* v26: same-origin files are network-first and bypass the browser HTTP cache (GitHub Pages
      caches for 10 minutes), so an update lands on the next open. The cache is the offline fallback. */
   const sameOrigin = new URL(event.request.url).origin === location.origin;
+  if (Date.now() < slowUntil) {
+    event.respondWith(caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || fetch(event.request)));
+    return;
+  }
   event.respondWith(
-    fetch(event.request, sameOrigin ? { cache: 'no-cache' } : undefined).then((response) => {
+    tmo(fetch(event.request, sameOrigin ? { cache: 'no-cache' } : undefined).then((response) => {
       if (response.ok && sameOrigin) {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
       }
       return response;
-    }).catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || (event.request.mode === 'navigate' ? caches.match('index.html') : undefined)))
+    }), sameOrigin ? 4000 : 0).catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || (event.request.mode === 'navigate' ? caches.match('index.html') : undefined)))
   );
 });
 
