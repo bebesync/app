@@ -16,6 +16,7 @@
   var ICON = { vitd: '☀️', iron: '🩸' };
   function L() { var e = document.getElementById('langSelect'); var v = (e && e.value) || 'he'; return V[v] ? v : 'he'; }
   function s() { return V[L()]; }
+  window.BBVitL = function (key, ts) { var x = s(); return x[key] ? { t: x[key], e: x.ev.replace('{t}', hm(ts)) } : null; };
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
   function hm(ms) { var d = new Date(ms); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }

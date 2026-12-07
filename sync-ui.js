@@ -111,9 +111,26 @@ items.forEach(function(it){if(it.id.indexOf('c_')===0)next.push({id:null,t:it.t|
 try{ms.length=0;next.forEach(function(m){ms.push(m)});saveMs();renderMs()}catch(e){}}
 /* feed */
 function rowHtml(icon,title,desc,time){return '<div class="feed-icon">'+icon+'</div><div class="feed-details"><h4>'+esc(title)+'</h4><p>'+desc+'</p></div><div class="feed-time">'+esc(time)+'</div>'}
-function evTitle(e){var t=T();if(e.type==='car')return t.evCar;if(e.type==='day')return t.evDay;if(e.type==='ms')return (typeof msText!=='undefined'?msText().activity:t.msDone);return e.text||''}
+var ACTK={nursing:'actNursing',bottle:'actBottle',diaper:'actDiaper',pump:'actPump',sleep:'actSleep',tasting:'actTasting'};
+function locMV(e){try{if(e.type==='med'&&window.BBMedL)return window.BBMedL(e.mkey,e.at);if(e.type==='vit'&&window.BBVitL)return window.BBVitL(e.mkey,e.at)}catch(x){}return null}
+function evTitle(e){var t=T();if(e.type==='car')return t.evCar;if(e.type==='day')return t.evDay;if(e.type==='ms')return (typeof msText!=='undefined'?msText().activity:t.msDone);
+var mv=locMV(e);if(mv)return mv.t;
+/* v73: type names always render in the viewer's language, not the language of whoever logged it */
+try{var tr=translations[lang()]||translations.en;if(ACTK[e.type]&&tr&&tr[ACTK[e.type]])return tr[ACTK[e.type]]}catch(x){}
+return e.text||''}
+function locExtra(e){var x=e.extra;try{var mv=locMV(e);if(mv&&mv.e)return mv.e;
+if(e.type==='sleep'&&e.mid!=null){if(e.mkey==='start')return edT().fell.replace('{t}',hhmm(e.mid));if(e.mkey==='end'&&e.at>e.mid)return hhmm(e.mid)+' → '+hhmm(e.at)+' • '+fmtDur((e.at-e.mid)/60000)}}catch(z){}return locParts(x)}
+/* v73: stored details such as "פיפי", "ימין", "5 דקות", "בננה", "120 מ"ל" are shown in the viewer's language */
+function locParts(x){if(!x)return x;try{var l=lang(),Q=window.BBQ||{},tr=window.BBU||{},cur=Q[l]||Q.en;if(!cur)return x;
+return String(x).split(' • ').map(function(p){var q=p.trim(),m;
+if((m=q.match(/^(\d+)\s*(מ"ל|מ״ל|ml|מל|مل|мл)$/i)))return m[1]+' '+cur.unit;
+if((m=q.match(/^(\d+)\s*(דקות|דק'|דק׳|min|ד'|دقائق|мин)$/i)))return m[1]+' '+cur.min;
+var k,i,a;for(k in Q){a=Q[k].dia;i=a?a.indexOf(q):-1;if(i>=0)return cur.dia[i];a=Q[k].foods;i=a?a.indexOf(q):-1;if(i>=0)return cur.foods[i]}
+var ks=['optR','optL','optB'];for(k in tr){for(i=0;i<3;i++){if(tr[k]&&tr[k][ks[i]]===q&&tr[l]&&tr[l][ks[i]])return tr[l][ks[i]]}}
+var sd={'ימין':0,'שמאל':1,'שניהם':2};if(sd[q]!=null&&tr[l]&&tr[l][ks[sd[q]]])return tr[l][ks[sd[q]]];
+return p}).join(' • ')}catch(e){return x}}
 function evDesc(e){var t=T();var parts=[];if(e.type==='ms'){var nm=e.mt||(e.mid!=null&&typeof msText!=='undefined'?(msText().defaults[e.mid]||''):'');if(nm)parts.push(nm);if(e.date)parts.push((typeof msText!=='undefined'?msText().activityDate+' ':'')+(typeof formatMsDate!=='undefined'?formatMsDate(e.date):e.date))}
-if(e.extra)parts.push(e.extra);else if(e.type==='bottle')parts.push(t.noAmt);var byn=decName(e.by).name||e.by||'';if(byn)parts.push(t.byX+byn);return esc(parts.join(' • '))}
+var lx=locExtra(e);if(lx)parts.push(lx);else if(e.type==='bottle')parts.push(t.noAmt);var byn=decName(e.by).name||e.by||'';if(byn)parts.push(t.byX+byn);return esc(parts.join(' • '))}
 function evTime(e){var d=new Date(e.at);var today=new Date();var same=d.toDateString()===today.toDateString();var hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return same?hh:d.toLocaleDateString(lang(),{day:'numeric',month:'short'})+' '+hh}
 window.__bbFeedV2=1;
 var feedView='log',feedShown=6;
@@ -144,7 +161,7 @@ var evs=mergedEvents(false),shown=evs.slice(0,feedShown),lastKey='';
 shown.forEach(function(e){var k=dayLbl(e.at);
 if(k!==lastKey){lastKey=k;var h=document.createElement('div');h.className='bb-day-head';h.setAttribute('data-bbv2','1');h.textContent=k;feed.appendChild(h)}
 var d=document.createElement('div');d.className='feed-item'+(e._pending?' bb-pending':'');d.setAttribute('data-bbv2','1');
-d.innerHTML=rowHtml(actIcon(e.type),evTitle(e),evDesc(e)+(e._pending?' · '+esc(T().pendingLocal):''),hhmm(e.at));if(e.type==='bottle'&&!e._pending&&e.id&&!/\d/.test(String(e.extra||''))){var eb=document.createElement('button');eb.type='button';eb.className='bb-ae';eb.setAttribute('aria-label',T().bEditT);eb.textContent='✏️';eb.onclick=function(ev){ev.stopPropagation();openAmtEdit(e)};d.appendChild(eb)}feed.appendChild(d)});
+d.innerHTML=rowHtml(actIcon(e.type),evTitle(e),evDesc(e)+(e._pending?' · '+esc(T().pendingLocal):''),hhmm(e.at));if(e.type==='bottle'&&!e._pending&&e.id&&!/\d/.test(String(e.extra||''))){var eb=document.createElement('button');eb.type='button';eb.className='bb-ae';eb.setAttribute('aria-label',T().bEditT);eb.textContent='✏️';eb.onclick=function(ev){ev.stopPropagation();openAmtEdit(e)};d.appendChild(eb)}if(editable(e)){d.classList.add('bb-tap');d.onclick=function(){openEvEdit(e)};var pe=document.createElement('span');pe.className='bb-pen';pe.textContent='✎';pe.setAttribute('aria-hidden','true');d.appendChild(pe)}feed.appendChild(d)});
 if(empty)empty.style.display=evs.length?'none':'';
 if(!more){more=document.createElement('div');more.id='bbFeedMore';feed.parentNode.insertBefore(more,el('bbFeedReport'))}
 if(evs.length>feedShown){more.innerHTML='<button type="button" class="btn-submit bb-sec bb-more" id="bbMoreBtn">'+esc(T().showMore)+' ('+(evs.length-feedShown)+')</button>';
@@ -201,6 +218,42 @@ parts.unshift(v+' '+T().mlU);var nx=parts.join(' • ');
 if(S.fam&&S.inited){var o=stripEv(e);o.extra=nx;e.extra=nx;renderFeed();BBSync.addEvent(e.id,o).catch(function(){})}
 else{var ev=localEvents();ev.forEach(function(x){if(x.id===e.id)x.extra=nx});try{localStorage.setItem('bbEvents',JSON.stringify(ev))}catch(x){}renderFeed()}
 toast(T().saved)}
+/* v73: tap a feed row to correct its time (sleep start/end, nursing duration, any other row's time) */
+var ED={
+he:{t:'עריכת פעילות',tm:'שעה',st:'שעת הירדמות',en:'שעת התעוררות',du:'משך (דקות)',sv:'שמירה',cn:'ביטול',bad:'השעות לא הגיוניות, בדקו שוב',fell:'נרדם/ה ב-{t}'},
+en:{t:'Edit activity',tm:'Time',st:'Fell asleep',en:'Woke up',du:'Duration (min)',sv:'Save',cn:'Cancel',bad:'Check the times',fell:'Fell asleep {t}'},
+es:{t:'Editar actividad',tm:'Hora',st:'Se durmió',en:'Se despertó',du:'Duración (min)',sv:'Guardar',cn:'Cancelar',bad:'Revisa las horas',fell:'Se durmió {t}'},
+ar:{t:'تعديل النشاط',tm:'الوقت',st:'وقت النوم',en:'وقت الاستيقاظ',du:'المدة (دقائق)',sv:'حفظ',cn:'إلغاء',bad:'تحققي من الأوقات',fell:'نام {t}'},
+ru:{t:'Изменить запись',tm:'Время',st:'Заснул(а)',en:'Проснулся(ась)',du:'Длительность (мин)',sv:'Сохранить',cn:'Отмена',bad:'Проверьте время',fell:'Заснул(а) {t}'},
+fr:{t:'Modifier l’activité',tm:'Heure',st:'Endormi à',en:'Réveillé à',du:'Durée (min)',sv:'Enregistrer',cn:'Annuler',bad:'Vérifiez les heures',fell:'Endormi {t}'}};
+function edT(){return ED[lang()]||ED.en}
+function p2(n){return n<10?'0'+n:''+n}
+function dtl(ts){var d=new Date(ts);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())}
+function editable(e){return !!(e&&e.id&&!e._pending&&e.type!=='ms'&&e.mkey!=='mark')}
+function allEv(){return S.fam&&S.inited?S.events:localEvents()}
+function persistEv(x){if(S.fam&&S.inited){BBSync.addEvent(x.id,stripEv(x)).catch(function(){})}else{var ev=localEvents();ev.forEach(function(y){if(y.id===x.id)for(var k in x)if(k.charAt(0)!=='_'||k==='_lfam')y[k]=x[k]});try{localStorage.setItem('bbEvents',JSON.stringify(ev))}catch(z){}}}
+function openEvEdit(e){var t=edT(),rtl=(lang()==='he'||lang()==='ar'),all=allEv(),kind='time',endE=null,startE=null;
+if(e.type==='sleep'&&e.mid!=null){if(e.mkey==='end'){endE=e;startE=all.filter(function(x){return x&&x.type==='sleep'&&x.mkey==='start'&&x.mid===e.mid})[0]||null;kind='sleep'}
+else if(e.mkey==='start'){var m=all.filter(function(x){return x&&x.type==='sleep'&&x.mkey==='end'&&x.mid===e.mid})[0];if(m){endE=m;startE=e;kind='sleep'}else{startE=e;kind='open'}}}
+var isNurs=(e.type==='nursing'),curMin=pMin(e.extra);
+var d=el('bbEvModal');if(!d){d=document.createElement('div');d.id='bbEvModal';d.className='modal';document.body.appendChild(d);d.addEventListener('click',function(ev){if(ev.target===d)d.style.display='none'})}
+var f='';
+if(kind==='sleep'){f='<label class="bb-el" for="bevS">'+esc(t.st)+'</label><input id="bevS" class="bb-inp" type="datetime-local" dir="ltr" value="'+dtl(endE.mid)+'"><label class="bb-el" for="bevE">'+esc(t.en)+'</label><input id="bevE" class="bb-inp" type="datetime-local" dir="ltr" value="'+dtl(endE.at)+'">'}
+else if(kind==='open'){f='<label class="bb-el" for="bevS">'+esc(t.st)+'</label><input id="bevS" class="bb-inp" type="datetime-local" dir="ltr" value="'+dtl(startE.mid)+'">'}
+else{f='<label class="bb-el" for="bevT">'+esc(t.tm)+'</label><input id="bevT" class="bb-inp" type="datetime-local" dir="ltr" value="'+dtl(e.at)+'">';
+if(isNurs)f+='<label class="bb-el" for="bevD">'+esc(t.du)+'</label><input id="bevD" class="bb-inp" type="number" inputmode="numeric" min="0" max="180" dir="ltr" value="'+(curMin||'')+'">'}
+d.innerHTML='<div class="modal-content bb-fam" dir="'+(rtl?'rtl':'ltr')+'"><div class="modal-header"><h3>'+esc(evTitle(e)||t.t)+' · '+esc(t.t)+'</h3><button class="close-btn" id="bevX" type="button">✕</button></div>'+f+'<div class="bs-msg" id="bevM" style="color:#c0392b;font-size:13px;min-height:16px;margin-top:6px"></div><button class="btn-submit" id="bevSave" type="button">'+esc(t.sv)+'</button><button class="bb-leave" id="bevCancel" type="button">'+esc(t.cn)+'</button></div>';
+d.style.display='flex';el('bevX').onclick=el('bevCancel').onclick=function(){d.style.display='none'};
+function bad(){el('bevM').textContent=t.bad}
+el('bevSave').onclick=function(){var now=Date.now()+90000,v;
+if(kind==='sleep'){var st=new Date(el('bevS').value).getTime(),en=new Date(el('bevE').value).getTime();if(!(st>0)||!(en>0)||en<=st||en>now||en-st>72*3600000)return bad();
+var oldMid=endE.mid;endE.mid=st;endE.at=en;endE.extra=hhmm(st)+' → '+hhmm(en)+' • '+fmtDur((en-st)/60000);persistEv(endE);
+if(startE){startE.mid=st;startE.at=st;startE.extra=t.fell.replace('{t}',hhmm(st));persistEv(startE)}}
+else if(kind==='open'){var s2=new Date(el('bevS').value).getTime();if(!(s2>0)||s2>now)return bad();startE.mid=s2;startE.at=s2;startE.extra=t.fell.replace('{t}',hhmm(s2));persistEv(startE)}
+else{v=new Date(el('bevT').value).getTime();if(!(v>0)||v>now)return bad();e.at=v;
+if(isNurs){var mn=Math.round(+el('bevD').value||0);if(mn<0||mn>180)return bad();var parts=String(e.extra||'').split(' • ').map(function(p){return p.trim()}).filter(Boolean).filter(function(p){return !/^\d+\s*(דקות|דק'|דק׳|min|ד')$/i.test(p)});if(mn)parts.push(mn+' '+T().mU);e.extra=parts.join(' • ')}
+persistEv(e)}
+d.style.display='none';renderFeed();try{if(window.BBSleep&&document.getElementById('bsBanner'))document.getElementById('bsBanner').style.display='none'}catch(x){}toast(T().saved)}}
 function renderFeed(){renderFeedUI()}
 function localEvents(){try{return JSON.parse(localStorage.getItem('bbEvents'))||[]}catch(e){return[]}}
 function pushLocalEvent(e){e._lfam=S.fam||'';var ev=localEvents();ev.push(e);if(ev.length>60)ev=ev.slice(-60);try{localStorage.setItem('bbEvents',JSON.stringify(ev))}catch(e2){}}

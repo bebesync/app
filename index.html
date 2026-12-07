@@ -721,7 +721,7 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 .bb-fc-al.has{margin-top:8px;padding:8px 14px;border-radius:12px;background:#FBE4DC;color:#A34A2A;font-weight:600}
 .bb-fc-al.none{margin-top:6px;padding:0 6px;color:#6B8E5A}
 .bb-al-foods{display:block!important}.bb-al-cat{font-size:13px;font-weight:700;color:#8A4F36;margin:12px 0 6px}.bb-al-grp{display:flex;flex-wrap:wrap;gap:8px}
-.feed-item{position:relative}.bb-ae{flex:none;width:36px;height:36px;border:0;background:#F6E4DB;border-radius:50%;font-size:15px;cursor:pointer;margin-inline-start:8px;align-self:center}
+.feed-item{position:relative}.bb-tap{cursor:pointer}.bb-pen{flex:none;color:#C9A898;font-size:14px;margin-inline-start:8px;align-self:center}.bb-el{display:block;font-size:13px;color:#7A6A5E;margin:10px 0 4px}.bb-ae{flex:none;width:36px;height:36px;border:0;background:#F6E4DB;border-radius:50%;font-size:15px;cursor:pointer;margin-inline-start:8px;align-self:center}
 .bb-amt-row{display:flex;align-items:center;gap:10px;margin:8px 0 14px}.bb-amt-row .bb-inp{flex:1;margin:0;font-size:22px;text-align:center}.bb-amt-u{font-weight:600;color:#7A6F68}
 
 </style>
@@ -1165,7 +1165,7 @@ function L(){var e=document.getElementById('langSelect');return (e&&e.value)||'h
 function g(id){return document.getElementById(id)}
 function set(id,v,prop){var e=g(id);if(e&&v!=null)e[prop||'textContent']=v}
 ['en','es','ar','ru','fr'].forEach(function(l){var u=U[l];Object.assign(translations[l],{gB1:u.gB1,bioBody:u.bioBody,pbDesc:u.pbDesc,btDesc:u.btDesc})});
-function applyExtra(){var l=L(),u=U[l]||U.he;
+function applyExtra(){var l=L(),u=U[l]||U.he;window.BBU=U;
  document.documentElement.lang=l;document.title=u.title;
  set('feedEmpty',u.feedEmpty);set('modalTitle',u.modalTitle);set('lbl-side',u.lblSide);set('lbl-time',u.lblTime);
  var d=g('actionDetail');if(d)d.placeholder=u.ph;
@@ -1269,27 +1269,27 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION =  72;</script>
-<script src="app-config.js?v=72"></script>
-<script src="price.js?v=72"></script>
-<script src="migrate.js?v=72"></script>
-<script src="firebase-config.js?v=72"></script>
-<script src="sync.bundle.js?v=72"></script>
-<script src="sync-ui.js?v=72"></script>
-<script src="content.js?v=72"></script>
-<script src="export.js?v=72"></script>
-<script src="push.js?v=72"></script>
-<script src="quick.js?v=72"></script>
-<script src="sleep.js?v=72"></script>
-<script src="vitamins.js?v=72"></script>
-<script src="photo.js?v=72"></script>
-<script src="meds.js?v=72"></script>
-<script src="trial.js?v=72"></script>
-<script src="tip.js?v=72"></script>
-<script src="promo.js?v=72"></script>
-<script src="car.js?v=72"></script>
-<script src="admin-entry.js?v=72"></script>
-<script src="premium-ui.js?v=72"></script>
+<script>window.BB_VERSION =  73;</script>
+<script src="app-config.js?v=73"></script>
+<script src="price.js?v=73"></script>
+<script src="migrate.js?v=73"></script>
+<script src="firebase-config.js?v=73"></script>
+<script src="sync.bundle.js?v=73"></script>
+<script src="sync-ui.js?v=73"></script>
+<script src="content.js?v=73"></script>
+<script src="export.js?v=73"></script>
+<script src="push.js?v=73"></script>
+<script src="quick.js?v=73"></script>
+<script src="sleep.js?v=73"></script>
+<script src="vitamins.js?v=73"></script>
+<script src="photo.js?v=73"></script>
+<script src="meds.js?v=73"></script>
+<script src="trial.js?v=73"></script>
+<script src="tip.js?v=73"></script>
+<script src="promo.js?v=73"></script>
+<script src="car.js?v=73"></script>
+<script src="admin-entry.js?v=73"></script>
+<script src="premium-ui.js?v=73"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};

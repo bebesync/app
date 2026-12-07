@@ -15,6 +15,7 @@
   var DAY = 86400000;
   function L() { var e = document.getElementById('langSelect'); var v = (e && e.value) || 'he'; return M[v] ? v : 'he'; }
   function s() { return M[L()]; }
+  window.BBMedL = function (key, ts) { var x = s(); return x[key] ? { t: x[key], e: x.ev.replace('{t}', hm(ts)) } : null; };
   function rtl() { return L() === 'he' || L() === 'ar'; }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function p2(n) { return n < 10 ? '0' + n : '' + n; }
