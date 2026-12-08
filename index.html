@@ -1269,27 +1269,27 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION =  73;</script>
-<script src="app-config.js?v=73"></script>
-<script src="price.js?v=73"></script>
-<script src="migrate.js?v=73"></script>
-<script src="firebase-config.js?v=73"></script>
-<script src="sync.bundle.js?v=73"></script>
-<script src="sync-ui.js?v=73"></script>
-<script src="content.js?v=73"></script>
-<script src="export.js?v=73"></script>
-<script src="push.js?v=73"></script>
-<script src="quick.js?v=73"></script>
-<script src="sleep.js?v=73"></script>
-<script src="vitamins.js?v=73"></script>
-<script src="photo.js?v=73"></script>
-<script src="meds.js?v=73"></script>
-<script src="trial.js?v=73"></script>
-<script src="tip.js?v=73"></script>
-<script src="promo.js?v=73"></script>
-<script src="car.js?v=73"></script>
-<script src="admin-entry.js?v=73"></script>
-<script src="premium-ui.js?v=73"></script>
+<script>window.BB_VERSION =  74;</script>
+<script src="app-config.js?v=74"></script>
+<script src="price.js?v=74"></script>
+<script src="migrate.js?v=74"></script>
+<script src="firebase-config.js?v=74"></script>
+<script src="sync.bundle.js?v=74"></script>
+<script src="sync-ui.js?v=74"></script>
+<script src="content.js?v=74"></script>
+<script src="export.js?v=74"></script>
+<script src="push.js?v=74"></script>
+<script src="quick.js?v=74"></script>
+<script src="sleep.js?v=74"></script>
+<script src="vitamins.js?v=74"></script>
+<script src="photo.js?v=74"></script>
+<script src="meds.js?v=74"></script>
+<script src="trial.js?v=74"></script>
+<script src="tip.js?v=74"></script>
+<script src="promo.js?v=74"></script>
+<script src="car.js?v=74"></script>
+<script src="admin-entry.js?v=74"></script>
+<script src="premium-ui.js?v=74"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};
@@ -1303,6 +1303,21 @@ function boot(){fill();
  var prof=null;try{prof=localStorage.getItem('bbProfile')}catch(e){}
  if(!fam&&prof&&!/#join=/.test(location.hash)&&window.bbOpenFam)setTimeout(function(){window.bbOpenFam()},900)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script>
+/* v74: first-run language (?lang=xx, then phone language), remembered per device. Existing installs keep Hebrew until they pick another language. */
+(function(){
+ var ok=['he','en','es','ar','ru','fr'],sel=document.getElementById('langSelect');if(!sel||typeof window.changeLanguage!=='function')return;
+ var ls={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+ var _c=window.changeLanguage;window.changeLanguage=function(l){_c(l);if(ok.indexOf(l)>=0)ls.set('bbLang',l)};
+ var want=null,m=/[?&]lang=([A-Za-z]{2})(?:[&#]|$)/.exec(location.search);
+ if(m&&ok.indexOf(m[1].toLowerCase())>=0)want=m[1].toLowerCase();
+ else{var saved=ls.get('bbLang');
+  if(ok.indexOf(saved)>=0)want=saved;
+  else if(!ls.get('bbProfile')&&!ls.get('bbFamily')&&!ls.get('bbEvents')){var n=String(navigator.language||'').slice(0,2).toLowerCase();if(ok.indexOf(n)>=0)want=n}}
+ if(want&&want!==sel.value){sel.value=want;window.changeLanguage(want)}
+ else if(want)ls.set('bbLang',want);
 })();
 </script>
 <script>
