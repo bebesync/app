@@ -42,8 +42,10 @@ service cloud.firestore {
     }
 
     // Is this family allowed to use the app right now? Always true while the lock is off.
+    // Grace (v75): openFam() is true for everyone before 1797544800000 = Fri Dec 18 2026 00:00 IST.
+    // Keep that number equal to BB_LOCK_GRACE_UNTIL in app-config.js.
     function openFam(fid) {
-      return !lockOn()
+      return !lockOn() || request.time.toMillis() < 1797544800000
         || exemptFam(fid)
         || (exists(acctPath(fid))
             && (get(acctPath(fid)).data.status == 'exempt'

@@ -11,6 +11,7 @@
     days: Number(window.BB_TRIAL_DAYS) || 5,
     lock: window.BB_LOCK_ENABLED === true,
     askExisting: window.BB_ASK_EXISTING === true,
+    graceUntil: Number(window.BB_LOCK_GRACE_UNTIL) || 0,
     remindAfterDays: 3, /* reminder shows from day 4 of the 5-day trial */
     exempt: ['ABWRTHKA3G', 'CMSSJYQT69'],
     privacyV: '2026-12'
@@ -114,11 +115,12 @@
   function status(f, acct, created) {
     if (isExempt(f) || (acct && acct.status === 'exempt')) return { s: 'exempt' };
     var t = now();
-    if (acct && acct.status === 'paid') { if (acct.paidUntil > t) return { s: 'paid', until: acct.paidUntil }; return { s: 'expired' }; }
+    if (acct && acct.status === 'paid') { if (acct.paidUntil > t) return { s: 'paid', until: acct.paidUntil }; return t < CFG.graceUntil ? { s: 'grace' } : { s: 'expired' }; }
     var start = acct && acct.trialStart ? acct.trialStart : created;
     if (!start) return { s: 'unknown' };
     var end = start + CFG.days * DAY;
     if (t < end) return { s: 'trial', left: Math.ceil((end - t) / DAY), elapsed: t - start };
+    if (t < CFG.graceUntil) return { s: 'grace' }; /* v75: app stays open until BB_LOCK_GRACE_UNTIL */
     return { s: 'expired' };
   }
 
