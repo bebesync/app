@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v75';
+const CACHE = 'bebesync-v76';
 const ASSETS = [
   '.',
   'index.html',
@@ -60,7 +60,10 @@ self.addEventListener('fetch', (event) => {
   const u = event.request.url;
   if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || (u.includes('firebase') && new URL(u).origin !== location.origin)) return; /* v72: firebase-config.js is our own file and must work offline */
   if (u.includes('tip.json')) return;
-  if (event.request.mode === 'navigate') {
+  /* v76: only the app shell (/ or index.html) uses the shell cache. admin.html, notify.html etc. must load as themselves. */
+  const navPath = new URL(u).pathname;
+  const isShell = navPath.endsWith('/') || navPath.endsWith('/index.html');
+  if (event.request.mode === 'navigate' && isShell) {
     if (Date.now() < slowUntil && !u.includes('/lp/')) { event.respondWith(caches.match('index.html').then((c) => c || fetch(event.request))); return; }
     event.respondWith(tmo(fetch(event.request, { cache: 'no-cache' }).then((r) => { if (u.includes('/lp/')) return r; const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }), u.includes('/lp/') ? 0 : 4000).catch(() => caches.match('index.html')));
     return;
