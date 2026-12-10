@@ -79,11 +79,7 @@
     var anchor = document.getElementById('st-actions'); if (!anchor) return;
     var c = document.createElement('div'); c.id = 'bvCard';
     anchor.parentNode.insertBefore(c, anchor);
-    var grid = document.querySelector('.action-grid');
-    if (grid && !document.getElementById('bvTile')) {
-      var b = document.createElement('button'); b.className = 'action-btn bv-tile'; b.id = 'bvTile'; b.type = 'button';
-      b.innerHTML = '<span class="icon" style="background:none">' + VIMG(46) + '</span><span id="bvTileT"></span>'; b.onclick = openModal; grid.appendChild(b);
-    }
+    /* v77: no second vitamins row in the quick-log grid; the card above is the one place */
     var m = document.createElement('div'); m.id = 'bvModal'; m.innerHTML = '<div class="bv-sheet"><h3 id="bvMT"></h3><div id="bvMB"></div><button type="button" class="bv-x" id="bvMX"></button></div>';
     document.body.appendChild(m);
     m.onclick = function (e) { if (e.target === m) closeModal(); };
