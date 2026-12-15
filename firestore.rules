@@ -248,21 +248,15 @@ service cloud.firestore {
       allow delete: if isAdmin() && pid == 'current';
     }
 
-    // Reviews (v80): anyone may write one (validated, always starts 'pending').
-    // Only approved reviews are readable; only the admin approves, edits or deletes.
-    // One optional first name only - no family code, no uid, no contact details.
-    match /reviews/{rid} {
-      allow get, list: if resource.data.status == 'approved' || isAdmin();
-      allow create: if rid.size() >= 10 && rid.size() <= 30
-        && request.resource.data.keys().hasOnly(['text', 'name', 'lang', 'at', 'status'])
-        && request.resource.data.text is string
-        && request.resource.data.text.size() >= 2 && request.resource.data.text.size() <= 500
-        && request.resource.data.name is string && request.resource.data.name.size() <= 40
-        && request.resource.data.lang is string && request.resource.data.lang.size() <= 5
-        && request.resource.data.at is number
-        && request.resource.data.at <= request.time.toMillis() + 300000
-        && request.resource.data.status == 'pending';
-      allow update, delete: if isAdmin();
+    // Admin-only visibility adjustment. Seeded by a privileged operator.
+    // The admin UI can only restore entries; family documents and access are untouched.
+    match /adminMeta/familyVisibility {
+      allow get: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['hidden'])
+        && request.resource.data.hidden is list
+        && resource.data.hidden.hasAll(request.resource.data.hidden)
+        && request.resource.data.hidden.size() < resource.data.hidden.size();
     }
 
     match /{document=**} {
