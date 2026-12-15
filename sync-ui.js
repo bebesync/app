@@ -172,12 +172,12 @@ function pMin(x){var m=String(x||'').match(/(\d+)\s*(דקות|דק'|דק׳|min|�
 function fmtDur(min){var t=T(),h=Math.floor(min/60),r=Math.round(min%60);if(h&&r)return h+' '+t.hU+' '+r+' '+t.mU;if(h)return h+' '+t.hU;return r+' '+t.mU}
 var RTOT={he:'סה״כ',en:'total',es:'total',ar:'المجموع',ru:'всего',fr:'total'};
 var RN={
-he:{nursing:['הנקה','הנקות'],bottle:['בקבוק','בקבוקים'],pump:['שאיבה','שאיבות'],sleep:['שינה','שינות'],diaper:['החתלה','החתלות'],tasting:['טעימה','טעימות'],vit:['ויטמין','ויטמינים'],med:['תרופה','תרופות']},
-en:{nursing:['breastfeed','breastfeeds'],bottle:['bottle','bottles'],pump:['pump','pumps'],sleep:['sleep','sleeps'],diaper:['diaper','diapers'],tasting:['tasting','tastings'],vit:['vitamin','vitamins'],med:['medicine','medicines']},
-es:{nursing:['toma de pecho','tomas de pecho'],bottle:['biberón','biberones'],pump:['extracción','extracciones'],sleep:['siesta','siestas'],diaper:['pañal','pañales'],tasting:['prueba','pruebas'],vit:['vitamina','vitaminas'],med:['medicamento','medicamentos']},
-ar:{nursing:['رضعة طبيعية','رضعات طبيعية'],bottle:['زجاجة','زجاجات'],pump:['شفطة','شفطات'],sleep:['نومة','نومات'],diaper:['حفاض','حفاضات'],tasting:['تذوّق','تذوّقات'],vit:['فيتامين','فيتامينات'],med:['دواء','أدوية']},
-ru:{nursing:['кормление грудью','кормления грудью','кормлений грудью'],bottle:['бутылочка','бутылочки','бутылочек'],pump:['сцеживание','сцеживания','сцеживаний'],sleep:['сон','сна','снов'],diaper:['смена подгузника','смены подгузника','смен подгузника'],tasting:['проба','пробы','проб'],vit:['витамин','витамина','витаминов'],med:['лекарство','лекарства','лекарств']},
-fr:{nursing:['tétée','tétées'],bottle:['biberon','biberons'],pump:['extraction','extractions'],sleep:['sommeil','sommeils'],diaper:['couche','couches'],tasting:['dégustation','dégustations'],vit:['vitamine','vitamines'],med:['médicament','médicaments']}};
+he:{nursing:['הנקה','הנקות'],bottle:['בקבוק','בקבוקים'],pump:['שאיבה','שאיבות'],sleep:['שינה','שינות'],diaper:['החתלה','החתלות'],tasting:['ארוחת מוצקים','ארוחות מוצקים'],vit:['ויטמין','ויטמינים'],med:['תרופה','תרופות']},
+en:{nursing:['breastfeed','breastfeeds'],bottle:['bottle','bottles'],pump:['pump','pumps'],sleep:['sleep','sleeps'],diaper:['diaper','diapers'],tasting:['solid food log','solid food logs'],vit:['vitamin','vitamins'],med:['medicine','medicines']},
+es:{nursing:['toma de pecho','tomas de pecho'],bottle:['biberón','biberones'],pump:['extracción','extracciones'],sleep:['siesta','siestas'],diaper:['pañal','pañales'],tasting:['registro de sólidos','registros de sólidos'],vit:['vitamina','vitaminas'],med:['medicamento','medicamentos']},
+ar:{nursing:['رضعة طبيعية','رضعات طبيعية'],bottle:['زجاجة','زجاجات'],pump:['شفطة','شفطات'],sleep:['نومة','نومات'],diaper:['حفاض','حفاضات'],tasting:['تسجيل أطعمة صلبة','تسجيلات أطعمة صلبة'],vit:['فيتامين','فيتامينات'],med:['دواء','أدوية']},
+ru:{nursing:['кормление грудью','кормления грудью','кормлений грудью'],bottle:['бутылочка','бутылочки','бутылочек'],pump:['сцеживание','сцеживания','сцеживаний'],sleep:['сон','сна','снов'],diaper:['смена подгузника','смены подгузника','смен подгузника'],tasting:['запись твёрдой пищи','записи твёрдой пищи','записей твёрдой пищи'],vit:['витамин','витамина','витаминов'],med:['лекарство','лекарства','лекарств']},
+fr:{nursing:['tétée','tétées'],bottle:['biberon','biberons'],pump:['extraction','extractions'],sleep:['sommeil','sommeils'],diaper:['couche','couches'],tasting:['repas solide','repas solides'],vit:['vitamine','vitamines'],med:['médicament','médicaments']}};
 function rplural(l,k,n){var f=(RN[l]||RN.en)[k];if(l==='ru'){var m=n%10,h=n%100;return f[(m===1&&h!==11)?0:((m>=2&&m<=4&&(h<12||h>14))?1:2)]}return n===1?f[0]:f[1]}
 function renderReport(days){var rep=el('bbFeedReport'),t=T();if(!rep)return;
 var n=new Date(),from=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime()-(days-1)*86400000;
@@ -315,7 +315,7 @@ function addCustomFood(){var a=AT(),inp=el('alCustInp');if(!inp)return;var nm=in
 if(!nm)return;var k=nm.toLowerCase();
 if(allBuiltinNames().indexOf(k)>=0||customFoods().some(function(c){return c.toLowerCase()===k})){toast(a.dup);return}
 var tr=(typeof translations!=='undefined'&&translations[lang()])||{};
-pushEvent({type:'tasting',text:tr.actTasting||'Tasting',extra:nm,mkey:'mark'});
+pushEvent({type:'tasting',text:AT().ftT,extra:nm,mkey:'mark'});
 inp.value='';setTimeout(function(){renderAllergyModal(false);renderBanner()},200);setTimeout(function(){renderAllergyModal(false);renderBanner()},1300)}
 function renderBanner(){var host=document.querySelector('#appTab .bt-card')||document.querySelector('#appTab .card');if(!host)return;var b=el('bbAllergy'),ln=el('bbAlLine');
 if(!PROF||!PROF.name){if(b)b.remove();if(ln)ln.remove();return}
@@ -359,10 +359,10 @@ h+='<button type="button" class="bb-al-f bb-al-cust'+(on?' on':'')+'" data-c="'+
 if(cfl.length)h+='</div>';var box=el('alFoods');box.innerHTML=h;
 Array.prototype.forEach.call(box.querySelectorAll('.bb-al-f'),function(btn){btn.onclick=function(){var c=btn.getAttribute('data-c');
 if(c!==null){var nm=c.toLowerCase(),mine=((window.BBEv&&BBEv.list())||[]).filter(function(e){return e&&e.type==='tasting'&&String(e.extra).trim().toLowerCase()===nm});
-if(mine.length){mine.forEach(function(e){BBEv.remove(e.id)})}else{var tr=(typeof translations!=='undefined'&&translations[lang()])||{};pushEvent({type:'tasting',text:tr.actTasting||'Tasting',extra:c,mkey:'mark'})}
+if(mine.length){mine.forEach(function(e){BBEv.remove(e.id)})}else{var tr=(typeof translations!=='undefined'&&translations[lang()])||{};pushEvent({type:'tasting',text:AT().ftT,extra:c,mkey:'mark'})}
 setTimeout(function(){renderAllergyModal(false);renderBanner()},200);setTimeout(function(){renderAllergyModal(false);renderBanner()},1300);return}
 var i=+btn.getAttribute('data-i'),cur=tastedMap()[i];
-if(cur&&cur.length){cur.forEach(function(e){BBEv.remove(e.id)})}else{var tr=(typeof translations!=='undefined'&&translations[lang()])||{};pushEvent({type:'tasting',text:tr.actTasting||'Tasting',extra:fl[i],mkey:'mark'})}
+if(cur&&cur.length){cur.forEach(function(e){BBEv.remove(e.id)})}else{var tr=(typeof translations!=='undefined'&&translations[lang()])||{};pushEvent({type:'tasting',text:AT().ftT,extra:fl[i],mkey:'mark'})}
 setTimeout(function(){renderAllergyModal(false);renderBanner()},200);setTimeout(function(){renderAllergyModal(false);renderBanner()},1300)}})}
 setInterval(function(){try{renderBanner();renderAllergyModal(false)}catch(e){}},4000);
 function applyProfile(){renderBanner();if(!PROF||!PROF.name)return;var h=el('babyName');if(h){h.textContent=PROF.name;try{injectEdit()}catch(e){}}var ag=el('babyAge');if(ag)ag.textContent=[ageStr(),PROF.place].filter(Boolean).join(' • ');var mh=el('msHeading');if(mh)mh.textContent=P().msHead+PROF.name}
