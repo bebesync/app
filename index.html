@@ -838,14 +838,14 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
             </button>
         </div>
 
-        <div class="premium-banner">
+        <div class="premium-banner" style="display:none">
             <div>
                 <h4 style="font-size:15px; margin-bottom:4px;" id="pb-title">BébéSync Premium (5 ימי ניסיון חינם)</h4>
                 <p style="font-size:12px; opacity:0.9;" id="pb-desc">19.90 ₪ / $5.99 / €5.99 לחודש • חיוב חודשי מתחדש</p>
             </div>
             <button class="premium-btn" onclick="premiumInfo()" id="pb-btn">לתשלום</button>
         </div>
-        <button type="button" class="terms-link" id="terms-link" onclick="openTerms()">📄 מנוי ותנאים</button>
+        <button type="button" class="terms-link" id="terms-link" style="display:none" onclick="openTerms()">📄 מנוי ותנאים</button>
     </div>
 
         <div id="milesTab" class="tab-content">
@@ -1269,27 +1269,29 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION =  77;</script>
-<script src="app-config.js?v=77"></script>
-<script src="price.js?v=77"></script>
-<script src="migrate.js?v=77"></script>
-<script src="firebase-config.js?v=77"></script>
-<script src="sync.bundle.js?v=77"></script>
-<script src="sync-ui.js?v=77"></script>
-<script src="content.js?v=77"></script>
-<script src="export.js?v=77"></script>
-<script src="push.js?v=77"></script>
-<script src="quick.js?v=77"></script>
-<script src="sleep.js?v=77"></script>
-<script src="vitamins.js?v=77"></script>
-<script src="photo.js?v=77"></script>
-<script src="meds.js?v=77"></script>
-<script src="trial.js?v=77"></script>
-<script src="tip.js?v=77"></script>
-<script src="promo.js?v=77"></script>
-<script src="car.js?v=77"></script>
-<script src="admin-entry.js?v=77"></script>
-<script src="premium-ui.js?v=77"></script>
+<script>window.BB_VERSION =  78;</script>
+<script src="app-config.js?v=78"></script>
+<script src="price.js?v=78"></script>
+<script src="migrate.js?v=78"></script>
+<script src="firebase-config.js?v=78"></script>
+<script src="sync.bundle.js?v=78"></script>
+<script src="sync-ui.js?v=78"></script>
+<script src="content.js?v=78"></script>
+<script src="export.js?v=78"></script>
+<script src="push.js?v=78"></script>
+<script src="quick.js?v=78"></script>
+<script src="sleep.js?v=78"></script>
+<script src="vitamins.js?v=78"></script>
+<script src="photo.js?v=78"></script>
+<script src="meds.js?v=78"></script>
+<script src="trial.js?v=78"></script>
+<script src="tip.js?v=78"></script>
+<script src="promo.js?v=78"></script>
+<script src="car.js?v=78"></script>
+<script src="admin-entry.js?v=78"></script>
+<script src="premium-ui.js?v=78"></script>
+<script>/* v78 free launch: the Premium banner and the subscription-terms link stay in the code, hidden until BB_PREMIUM_VISIBLE=true (app-config.js). */
+if(window.BB_PREMIUM_VISIBLE===true){var _pb=document.querySelector('.premium-banner');if(_pb)_pb.style.display='';var _tl=document.getElementById('terms-link');if(_tl)_tl.style.display='';}</script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};

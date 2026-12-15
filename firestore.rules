@@ -12,11 +12,11 @@ service cloud.firestore {
     }
 
 
-    // ---- Trial / paid lock (v37). ON: Batia asked for the app to close after the 5-day trial. ----
+    // ---- Trial / paid lock (v37). OFF since Dec 15 2026: the launch is fully free (Batia's decision). ----
     // Two-key switch: this function AND window.BB_LOCK_ENABLED in app-config.js must both
     // be turned on. Do not switch on before a real way to pay exists and Batia says go.
     function lockOn() {
-      return true;
+      return false;
     }
 
     // Families that must never be locked (Batia's family and Gal's family).
@@ -41,9 +41,9 @@ service cloud.firestore {
       return /databases/$(database)/documents/accounts/$(fid);
     }
 
-    // Is this family allowed to use the app right now? Always true while the lock is off.
+    // Is this family allowed to use the app right now? Always true while the lock is off (it is, since Dec 15 2026).
     // Grace (v75): openFam() is true for everyone before 1797544800000 = Fri Dec 18 2026 00:00 IST.
-    // Keep that number equal to BB_LOCK_GRACE_UNTIL in app-config.js.
+    // Keep that number equal to BB_LOCK_GRACE_UNTIL in app-config.js; it matters only when lockOn() is true again.
     function openFam(fid) {
       return !lockOn() || request.time.toMillis() < 1797544800000
         || exemptFam(fid)

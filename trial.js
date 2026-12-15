@@ -215,8 +215,9 @@
     var f = fam();
     if (!f || BUSY) return Promise.resolve();
     if (isExempt(f)) { window.__bbTrialSt = 'exempt'; clearUI(); rm('bbReg'); return Promise.resolve(); }
+    /* v78: free launch. With both switches off there is no registration, banner or lock. */
+    if (!CFG.lock && !CFG.askExisting) { ls('bbRegPending', null); clearUI(); rm('bbReg'); return Promise.resolve(); }
     var pending = ls('bbRegPending') === f;
-    if (!CFG.lock && !CFG.askExisting && !pending) return Promise.resolve();
     BUSY = true;
     return getAcct(f).then(function (r) {
       BUSY = false;
@@ -235,7 +236,7 @@
       else clearUI();
     });
   }
-  function afterCreate(id) { if (!id || isExempt(id)) return; ls('bbRegPending', id); setTimeout(check, 400); }
+  function afterCreate(id) { if (!id || isExempt(id) || (!CFG.lock && !CFG.askExisting)) return; ls('bbRegPending', id); setTimeout(check, 400); }
 
   window.BBTrial = { check: check, afterCreate: afterCreate, status: status, cfg: CFG, strings: STR };
   document.addEventListener('DOMContentLoaded', function () {
