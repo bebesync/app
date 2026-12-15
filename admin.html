@@ -58,6 +58,7 @@ input.search{width:100%;border:1.5px solid #E5CDBF;border-radius:12px;padding:11
   <div id="promoBox" style="display:none"></div>
   <div id="revBox" style="display:none"></div>
   <div id="famBox"><input class="search" id="q" placeholder="חיפוש לפי שם, טלפון או קוד">
+  <details class="card" id="testMeta" hidden><summary>משפחות בדיקה מוסתרות</summary><div id="testRestore"></div></details>
   <div id="list"></div></div>
   <div style="display:flex;gap:8px;margin:10px 0 30px"><button class="btn sec" id="csv">ייצוא CSV</button><button class="btn sec" id="out">יציאה</button></div>
  </div>
@@ -127,15 +128,27 @@ function toCSV(rows,nowMs){
   withExempt(rows.slice()).forEach(function(r){var d=derive(r,nowMs||Date.now());out.push([r.fid,r.name,r.phone,r.trialStart?new Date(r.trialStart).toISOString().slice(0,10):'',d.st,r.paidUntil?new Date(r.paidUntil).toISOString().slice(0,10):''].map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(','))});
   return out.join('\n');
 }
-function redraw(handlers){renderAdmin(ROWS,TAB,document.getElementById('q').value,Date.now(),handlers)}
+function redraw(handlers){renderAdmin(handlers.visible(),TAB,document.getElementById('q').value,Date.now(),handlers)}
 </script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {getFirestore,collection,getDocs,query,orderBy,where,doc,updateDoc,getDoc,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import {getFirestore,collection,getDocs,query,orderBy,where,doc,updateDoc,getDoc,setDoc,deleteDoc,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 var app=initializeApp(window.BB_FIREBASE_CONFIG,'admin');var auth=getAuth(app);var db=getFirestore(app);
 var $=function(i){return document.getElementById(i)};
+var VIS=doc(db,'adminMeta','familyVisibility'), HIDDEN=[];
+function shownRows(){return ROWS.filter(function(r){return derive(r,Date.now()).ex||!HIDDEN.includes(r.fid)})}
+function restoreConfirmedTest(fid){
+ return updateDoc(VIS,{hidden:arrayRemove(fid)}).then(load).catch(function(e){alert('לא נשמר: '+(e.code||'error'))});
+}
+function renderRestore(){
+ var b=$('testRestore');b.textContent='';
+ HIDDEN.forEach(function(fid){var r=ROWS.find(function(x){return x.fid===fid});if(!r||derive(r,Date.now()).ex)return;
+ var a=el('button','btn sec sm','החזרה לרשימה: '+(r.name||fid));a.onclick=function(){restoreConfirmedTest(fid)};b.appendChild(a);});
+ $('testMeta').hidden=!b.children.length;
+}
 var H={
+ visible:shownRows,
  pay:function(r){var m=prompt('לכמה חודשים התשלום בתוקף?','1');if(m===null)return;m=Number(m);if(!(m>0&&m<=36)){alert('מספר חודשים לא תקין');return}
    var base=Math.max(Date.now(),(r.status==='paid'&&r.paidUntil>Date.now())?r.paidUntil:0);
    updateDoc(doc(db,'accounts',r.fid),{status:'paid',paidAt:Date.now(),paidUntil:base+Math.round(m*30*DAY)}).then(load).catch(function(e){alert('לא נשמר: '+e.code)})},
@@ -148,7 +161,9 @@ function load(){
      family document: code, creation date, member display names. No phone or personal details. */
   var accP=getDocs(query(collection(db,'accounts'),orderBy('trialStart','desc')));
   var famP=getDocs(query(collection(db,'families'),orderBy('createdAt','desc')));
-  return Promise.all([accP,famP]).then(function(res){
+  var visP=getDoc(VIS).catch(function(e){if(e.code==='permission-denied')return null;throw e});
+  return Promise.all([accP,famP,visP]).then(function(res){
+    HIDDEN=res[2]&&res[2].exists()&&Array.isArray(res[2].data().hidden)?res[2].data().hidden:[];
     var byId={};
     ROWS=res[0].docs.map(function(d){var x=d.data();x.fid=d.id;x.hasAcct=true;byId[d.id]=1;return x});
     res[1].docs.forEach(function(d){
@@ -157,7 +172,7 @@ function load(){
       try{var vals=Object.keys(f.names||{}).map(function(k){return f.names[k]}).filter(Boolean);nm=vals[0]||''}catch(e){}
       ROWS.push({fid:d.id,name:nm,phone:'',trialStart:f.createdAt||0,status:'joined',hasAcct:false});
     });
-    redraw(H);if(!window._seenSet){window._seenSet=1;setTimeout(function(){try{localStorage.setItem('bbAdminSeen',String(Date.now()))}catch(e){}},1500)}})
+    renderRestore();redraw(H);if(!window._seenSet){window._seenSet=1;setTimeout(function(){try{localStorage.setItem('bbAdminSeen',String(Date.now()))}catch(e){}},1500)}})
   .catch(function(e){$('app').style.display='none';$('login').style.display='block';$('msg').textContent='אין הרשאה או שאין חיבור ('+(e.code||'error')+')'});
 }
 var INAPP=/(WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|GSA\/|; wv\))/i.test(navigator.userAgent)||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone);
@@ -255,7 +270,7 @@ function promoOpen(){
     var live=x.endAt>Date.now();if(live)$('pend').value=ymd(x.endAt);
     $('pmsg').textContent=live?'מוצר פעיל עד '+ymd(x.endAt)+'. אפשר לערוך ולפרסם שוב.':'המוצר האחרון פג תוקף ולכן לא מוצג. אפשר לפרסם חדש.'}).catch(function(e){$('pmsg').textContent='לא ניתן לקרוא ('+(e.code||'error')+')'})}
 $('q').oninput=function(){redraw(H)};
-$('csv').onclick=function(){var b=new Blob([toCSV(ROWS)],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bebesync-families.csv';a.click()};
+$('csv').onclick=function(){var b=new Blob([toCSV(shownRows())],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bebesync-families.csv';a.click()};
 onAuthStateChanged(auth,function(u){
   if(u&&u.email===ADMIN_EMAIL&&u.emailVerified){$('who').textContent=u.email;$('login').style.display='none';$('app').style.display='block';load()}
   else if(u){$('who').textContent='';$('app').style.display='none';$('login').style.display='block';$('msg').textContent='החשבון הזה אינו מורשה. יש להתחבר עם חשבון הבעלים.';signOut(auth)}
