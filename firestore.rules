@@ -86,7 +86,9 @@ service cloud.firestore {
     // Only members can read the family document or the baby profile.
     // Nobody can list families.
     match /families/{fid} {
-      allow list: if false;
+      // v79: the admin may list families (the admin page merges this with accounts
+      // so families without a registration record are visible). Members still get only their own.
+      allow list: if isAdmin();
       allow get: if isMember(fid);
 
       // New family: the creator is the only member. No baby data at creation.

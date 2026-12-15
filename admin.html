@@ -34,6 +34,7 @@ input.search{width:100%;border:1.5px solid #E5CDBF;border-radius:12px;padding:11
 .code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;background:#F6E9DF;border-radius:6px;padding:1px 6px}
 .badge{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
 .b-trial{background:#FFE9D2;color:#9A5A1C}.b-paid{background:#DDF3DD;color:#1E6B2E}.b-exempt{background:#E6E1F7;color:#4B3E94}.b-exp{background:#FBDADA;color:#9B2C2C}
+.b-active{background:#DFF0EE;color:#1F6A5E}
 .b-new{background:#C4694A;color:#fff}
 .acts{margin-top:8px;display:flex;gap:8px}
 .fld{display:block;margin:10px 0 4px;font-weight:700;font-size:14px}
@@ -66,15 +67,15 @@ var DAY=86400000, ADMIN_EMAIL='batiashelly@gmail.com', EXEMPT=['ABWRTHKA3G','CMS
 var ROWS=[], TAB='J';
 function fmtDate(ms){if(!ms)return '';var d=new Date(ms);return d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function waLink(p){var d=String(p||'').replace(/\D/g,'');if(d.indexOf('0')===0)d='972'+d.slice(1);return 'https://wa.me/'+d}
-/* rows: [{fid,name,phone,trialStart,status,paidUntil,paidAt,consentAt,missing}] */
+/* rows: [{fid,name,phone,trialStart(=family createdAt),status,paidUntil,paidAt,consentAt,hasAcct,synthetic}] */
 function derive(r,nowMs){
   var ex=EXEMPT.indexOf(r.fid)>=0||r.status==='exempt';
-  var st; var left=null;
+  var st;
   if(ex)st='exempt';
   else if(r.status==='paid'&&r.paidUntil>nowMs)st='paid';
   else if(r.status==='paid')st='paidLapsed';
-  else{left=Math.ceil(((r.trialStart||0)+TRIAL_DAYS*DAY-nowMs)/DAY);st=left>0?'trial':'expired'}
-  return {st:st,left:left,ex:ex};
+  else st='active'; /* v79: free launch - no trial or lock states */
+  return {st:st,ex:ex};
 }
 function withExempt(rows){
   var have={};rows.forEach(function(r){have[r.fid]=1;if(EXEMPT.indexOf(r.fid)>=0)r.name='משפחת היערי'});
@@ -85,7 +86,7 @@ var NEWSINCE=0;try{NEWSINCE=+localStorage.getItem('bbAdminSeen')||(Date.now()-2*
 function isNew(r){return !r.synthetic&&(r.trialStart||0)>NEWSINCE}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function badge(d){
-  var m={exempt:['b-exempt','פטור, לא ננעל'],paid:['b-paid','שילם'],paidLapsed:['b-exp','התשלום הסתיים'],trial:['b-trial','בניסיון'],expired:['b-exp','הניסיון הסתיים']}[d.st];
+  var m={exempt:['b-exempt','פטור, לא ננעל'],paid:['b-paid','שילם'],paidLapsed:['b-exp','התשלום הסתיים'],active:['b-active','פעילה']}[d.st];
   return el('span','badge '+m[0],m[1]);
 }
 function renderAdmin(rows,tab,query,nowMs,handlers){
@@ -94,7 +95,7 @@ function renderAdmin(rows,tab,query,nowMs,handlers){
   var items=rows.map(function(r){return {r:r,d:derive(r,nowMs)}});
   var paid=items.filter(function(i){return i.d.st==='paid'}), joined=items.filter(function(i){return i.d.st!=='paid'});
   var st=document.getElementById('stats');st.textContent='';
-  [[items.length,'סה"כ משפחות'],[joined.filter(function(i){return i.d.st==='trial'}).length,'בניסיון'],[paid.length,'שילמו'],[items.filter(function(i){return i.d.ex}).length,'פטורות']].forEach(function(s){var b=el('div','stat');b.appendChild(el('b','',String(s[0])));b.appendChild(el('span','',s[1]));st.appendChild(b)});
+  [[items.length,'סה"כ משפחות'],[joined.filter(function(i){return i.d.st==='active'}).length,'פעילות'],[paid.length,'שילמו'],[items.filter(function(i){return i.d.ex}).length,'פטורות']].forEach(function(s){var b=el('div','stat');b.appendChild(el('b','',String(s[0])));b.appendChild(el('span','',s[1]));st.appendChild(b)});
   document.getElementById('tJ').textContent='הצטרפו ('+joined.length+')';
   document.getElementById('tP').textContent='שילמו ('+paid.length+')';
   var list=(tab==='P'?paid:joined);
@@ -110,10 +111,9 @@ function renderAdmin(rows,tab,query,nowMs,handlers){
     if(r.phone){var a=el('a','',r.phone);a.href='tel:'+r.phone;m.appendChild(a);m.appendChild(document.createTextNode(' · '));var w=el('a','','וואטסאפ');w.href=waLink(r.phone);w.target='_blank';w.rel='noopener';m.appendChild(w);m.appendChild(el('br'))}
     m.appendChild(document.createTextNode('קוד: '));m.appendChild(el('span','code',r.fid));
     if(!r.synthetic&&r.trialStart){m.appendChild(el('br'));m.appendChild(document.createTextNode('הצטרפה: '+fmtDate(r.trialStart)))}
-    if(d.st==='trial'){m.appendChild(document.createTextNode(' · נותרו '+d.left+' ימים'))}
     if(d.st==='paid'||d.st==='paidLapsed'){m.appendChild(el('br'));m.appendChild(document.createTextNode('שולם: '+fmtDate(r.paidAt)+' · בתוקף עד '+fmtDate(r.paidUntil)))}
     row.appendChild(m);
-    if(!d.ex&&!r.synthetic){
+    if(!d.ex&&!r.synthetic&&r.hasAcct){
       var acts=el('div','acts');
       if(d.st==='paid'||d.st==='paidLapsed'){var u=el('button','btn sec sm','ביטול תשלום');u.onclick=function(){handlers.unpay&&handlers.unpay(r)};acts.appendChild(u);var x=el('button','btn sm','הארכה');x.onclick=function(){handlers.pay&&handlers.pay(r)};acts.appendChild(x)}
       else{var p=el('button','btn sm','סמן ששילם');p.onclick=function(){handlers.pay&&handlers.pay(r)};acts.appendChild(p)}
@@ -142,8 +142,21 @@ var H={
    updateDoc(doc(db,'accounts',r.fid),{status:'trial'}).then(load).catch(function(e){alert('לא נשמר: '+e.code)})}
 };
 function load(){
-  return getDocs(query(collection(db,'accounts'),orderBy('trialStart','desc'))).then(function(s){
-    ROWS=s.docs.map(function(d){var x=d.data();x.fid=d.id;return x});redraw(H);if(!window._seenSet){window._seenSet=1;setTimeout(function(){try{localStorage.setItem('bbAdminSeen',String(Date.now()))}catch(e){}},1500)}})
+  /* v79: list families too. Since the free launch (v78) new families have no accounts record,
+     so an accounts-only list hid them. Families without an account get a light row from the
+     family document: code, creation date, member display names. No phone or personal details. */
+  var accP=getDocs(query(collection(db,'accounts'),orderBy('trialStart','desc')));
+  var famP=getDocs(query(collection(db,'families'),orderBy('createdAt','desc')));
+  return Promise.all([accP,famP]).then(function(res){
+    var byId={};
+    ROWS=res[0].docs.map(function(d){var x=d.data();x.fid=d.id;x.hasAcct=true;byId[d.id]=1;return x});
+    res[1].docs.forEach(function(d){
+      if(byId[d.id])return;
+      var f=d.data();var nm='';
+      try{var vals=Object.keys(f.names||{}).map(function(k){return f.names[k]}).filter(Boolean);nm=vals[0]||''}catch(e){}
+      ROWS.push({fid:d.id,name:nm,phone:'',trialStart:f.createdAt||0,status:'joined',hasAcct:false});
+    });
+    redraw(H);if(!window._seenSet){window._seenSet=1;setTimeout(function(){try{localStorage.setItem('bbAdminSeen',String(Date.now()))}catch(e){}},1500)}})
   .catch(function(e){$('app').style.display='none';$('login').style.display='block';$('msg').textContent='אין הרשאה או שאין חיבור ('+(e.code||'error')+')'});
 }
 var INAPP=/(WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Telegram|GSA\/|; wv\))/i.test(navigator.userAgent)||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone);
