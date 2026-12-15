@@ -54,8 +54,9 @@ input.search{width:100%;border:1.5px solid #E5CDBF;border-radius:12px;padding:11
  </div>
  <div id="app" style="display:none">
   <div class="stats" id="stats"></div>
-  <div class="tabs"><button class="tab on" id="tJ">הצטרפו</button><button class="tab" id="tP">שילמו</button><button class="tab" id="tM">מוצר השבוע</button></div>
+  <div class="tabs"><button class="tab on" id="tJ">הצטרפו</button><button class="tab" id="tP">שילמו</button><button class="tab" id="tR">ביקורות</button><button class="tab" id="tM">מוצר השבוע</button></div>
   <div id="promoBox" style="display:none"></div>
+  <div id="revBox" style="display:none"></div>
   <div id="famBox"><input class="search" id="q" placeholder="חיפוש לפי שם, טלפון או קוד">
   <div id="list"></div></div>
   <div style="display:flex;gap:8px;margin:10px 0 30px"><button class="btn sec" id="csv">ייצוא CSV</button><button class="btn sec" id="out">יציאה</button></div>
@@ -131,7 +132,7 @@ function redraw(handlers){renderAdmin(ROWS,TAB,document.getElementById('q').valu
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
-import {getFirestore,collection,getDocs,query,orderBy,doc,updateDoc,getDoc,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import {getFirestore,collection,getDocs,query,orderBy,where,doc,updateDoc,getDoc,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 var app=initializeApp(window.BB_FIREBASE_CONFIG,'admin');var auth=getAuth(app);var db=getFirestore(app);
 var $=function(i){return document.getElementById(i)};
 var H={
@@ -174,10 +175,36 @@ $('gbtn').onclick=function(){if(busy||INAPP)return;busy=true;setTimeout(function
     if(e&&e.code==='auth/popup-closed-by-user'||e&&e.code==='auth/cancelled-popup-request'){$('msg').textContent='החלון נסגר לפני סיום ההתחברות. נסי שוב.';return}
     $('msg').textContent='ההתחברות נכשלה ('+((e&&e.code)||'error')+')'})};
 $('out').onclick=function(){signOut(auth)};
-function showTab(t){TAB=t;$('tJ').className='tab'+(t==='J'?' on':'');$('tP').className='tab'+(t==='P'?' on':'');$('tM').className='tab'+(t==='M'?' on':'');var m=t==='M';$('promoBox').style.display=m?'block':'none';$('famBox').style.display=m?'none':'block';$('stats').style.display=m?'none':'flex';if(m)promoOpen();else redraw(H)}
+function showTab(t){TAB=t;$('tJ').className='tab'+(t==='J'?' on':'');$('tP').className='tab'+(t==='P'?' on':'');$('tR').className='tab'+(t==='R'?' on':'');$('tM').className='tab'+(t==='M'?' on':'');var m=t==='M',r=t==='R';$('promoBox').style.display=m?'block':'none';$('revBox').style.display=r?'block':'none';$('famBox').style.display=(m||r)?'none':'block';$('stats').style.display=(m||r)?'none':'flex';if(m)promoOpen();else if(r)loadRev();else redraw(H)}
 $('tJ').onclick=function(){showTab('J')};
 $('tP').onclick=function(){showTab('P')};
+$('tR').onclick=function(){showTab('R')};
 $('tM').onclick=function(){showTab('M')};
+/* ---- Reviews moderation (v80): approve publishes, reject/delete removes. ---- */
+function revList(title,docs,pend){
+  var c=el('div','card');c.appendChild(el('div','nm',title+' ('+docs.length+')'));
+  if(!docs.length){c.appendChild(el('div','meta','אין'));return c}
+  docs.sort(function(a,b){return (b.data().at||0)-(a.data().at||0)});
+  docs.forEach(function(d){
+    var x=d.data(),row=el('div','row');
+    row.appendChild(el('div','',x.text));
+    row.appendChild(el('div','meta',(x.name||'ללא שם')+' · '+fmtDate(x.at)+' · '+(x.lang||'')));
+    var a=el('div','acts');
+    if(pend){var ok=el('button','btn sm','אישור ופרסום');ok.onclick=function(){updateDoc(doc(db,'reviews',d.id),{status:'approved'}).then(loadRev).catch(function(e){alert('לא נשמר: '+e.code)})};a.appendChild(ok)}
+    var del=el('button','btn sec sm',pend?'דחייה':'הסרה');del.onclick=function(){if(confirm('למחוק את הביקורת?'))deleteDoc(doc(db,'reviews',d.id)).then(loadRev).catch(function(e){alert('לא נמחק: '+e.code)})};a.appendChild(del);
+    row.appendChild(a);c.appendChild(row);
+  });
+  return c;
+}
+function loadRev(){
+  var pend=getDocs(query(collection(db,'reviews'),where('status','==','pending')));
+  var appr=getDocs(query(collection(db,'reviews'),where('status','==','approved')));
+  Promise.all([pend,appr]).then(function(r){
+    var b=$('revBox');b.textContent='';
+    b.appendChild(revList('ממתינות לאישור',r[0].docs,true));
+    b.appendChild(revList('מפורסמות',r[1].docs,false));
+  }).catch(function(e){$('revBox').textContent='לא ניתן לטעון ('+(e.code||'error')+')'});
+}
 /* ---- Product of the week: one public document promo/current. Image is shrunk in the browser and stored inside the document (no Storage needed). ---- */
 var PIMG='',PBUILT=false;
 function mkf(label,node){var l=el('label','fld',label);var w=el('div');w.appendChild(l);w.appendChild(node);return w}

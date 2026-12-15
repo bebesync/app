@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.bebesync.twa",
+    "sha256_cert_fingerprints": ["F7:1F:37:23:30:3D:5E:5F:8A:F4:9B:E7:A6:A4:CF:C3:0D:F2:36:95:5E:7B:03:4A:5F:3E:12:1C:4A:2C:A5:0A"]
+  }
+}]

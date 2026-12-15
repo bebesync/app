@@ -131,6 +131,18 @@ p.sub{color:var(--muted);font-size:17.5px;max-width:520px}
 .price .btn{margin:6px auto 0;max-width:340px;position:relative}
 .abroad{font-size:14px;opacity:.92;margin-top:14px;position:relative}
 
+/* reviews */
+.rev-sec .rev-grid{display:grid;gap:14px;margin-top:22px}
+.rev-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 18px rgba(138,75,53,.07)}
+.rev-card p{font-size:15.5px;line-height:1.55;margin:0 0 10px}
+.rev-card b{color:var(--terra);font-size:14px}
+.rev-form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;display:none}
+.rev-form input,.rev-form textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-family:inherit;margin:4px 0 10px;background:var(--cream)}
+.rev-form .btn{display:inline-flex;width:auto;padding:12px 26px;font-size:16px}
+.rev-msg{font-size:14px;margin-top:8px;min-height:20px}
+.rev-note{margin-top:14px;text-align:center}
+.rev-note button{background:none;border:0;color:var(--terra);font:700 15px Rubik,system-ui,sans-serif;cursor:pointer;text-decoration:underline}
+@media (min-width:820px){.rev-sec .rev-grid{grid-template-columns:repeat(3,1fr)}}
 /* steps */
 .steps{display:grid;gap:14px;margin-top:24px}
 .step{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px}
@@ -291,6 +303,23 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
  </div>
 </section>
 
+<section class="rev-sec" id="reviews">
+ <div class="wrap">
+  <div class="rv">
+   <div class="eyebrow">חוות דעת</div>
+   <h2>מה משפחות אומרות.</h2>
+  </div>
+  <div class="rev-grid" id="revGrid"></div>
+  <div class="rev-note"><button type="button" id="revOpen">כתיבת חוות דעת ✏️</button></div>
+  <form class="rev-form" id="revForm">
+   <input id="revName" maxlength="40" placeholder="שם (לא חובה)">
+   <textarea id="revText" maxlength="500" rows="4" placeholder="ספרו לנו איך BébéSync עוזרת לכם"></textarea>
+   <button class="btn btn-main" type="submit">שליחה</button>
+   <div class="rev-msg" id="revMsg"></div>
+  </form>
+ </div>
+</section>
+
 <section>
  <div class="wrap">
   <div class="price rv">
@@ -339,6 +368,29 @@ details p{margin-top:10px;color:var(--ink);font-size:15.5px}
  function chk(){var y=window.scrollY,h=hero.offsetHeight;var fin=document.querySelector('.final').getBoundingClientRect().top<innerHeight-120;bar.classList.toggle('on',y>h*0.7&&!fin)}
  addEventListener('scroll',chk,{passive:true});chk();
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});document.querySelectorAll('.rv').forEach(function(n){io.observe(n)})}else{document.querySelectorAll('.rv').forEach(function(n){n.classList.add('in')})}
+})();
+(function(){
+ var sec=document.getElementById('reviews'),grid=document.getElementById('revGrid'),form=document.getElementById('revForm');
+ var BASE='https://firestore.googleapis.com/v1/projects/bebesync-family/databases/(default)/documents';
+ function esc(s){var d=document.createElement('span');d.textContent=s;return d.innerHTML}
+ fetch(BASE+':runQuery',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'reviews'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'approved'}}},limit:50}})})
+  .then(function(r){return r.json()}).then(function(rows){
+   var out=[];(rows||[]).forEach(function(w){var f=(w.document&&w.document.fields)||{};var t=(f.text||{}).stringValue||'';if(t)out.push({t:t,n:(f.name||{}).stringValue||'',a:+((f.at||{}).integerValue||0)})});
+   out.sort(function(a,b){return b.a-a.a});out=out.slice(0,6);
+   if(!out.length){grid.innerHTML='<div class="rev-card rv in" style="grid-column:1/-1;text-align:center;color:var(--muted)">עוד אין ביקורות. כתבו ראשונות!</div>';sec.style.display='';return}
+   grid.innerHTML=out.map(function(r){return '<div class="rev-card rv"><p>'+esc(r.t)+'</p><b>'+esc(r.n||'משפחה מהקהילה')+'</b></div>'}).join('');
+   sec.style.display='';
+   grid.querySelectorAll('.rv').forEach(function(n){n.classList.add('in')});
+  }).catch(function(){});
+ document.getElementById('revOpen').onclick=function(){form.style.display='block';this.style.display='none'};
+ form.onsubmit=function(e){e.preventDefault();
+  var t=document.getElementById('revText').value.trim(),n=document.getElementById('revName').value.trim(),m=document.getElementById('revMsg');
+  if(t.length<10){m.style.color='#B3261E';m.textContent='נא לכתוב לפחות כמה מילים';return}
+  var id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  fetch(BASE+'/reviews?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{text:{stringValue:t},name:{stringValue:n},lang:{stringValue:'he'},at:{integerValue:String(Date.now())},status:{stringValue:'pending'}}})})
+   .then(function(r){if(!r.ok)throw 0;m.style.color='#1E6B2E';m.textContent='תודה! חוות הדעת נשלחה ותופיע לאחר אישור.';document.getElementById('revText').value='';document.getElementById('revName').value=''})
+   .catch(function(){m.style.color='#B3261E';m.textContent='לא הצלחנו לשלוח כרגע. נסו שוב.'});
+ };
 })();
 </script>
 </body>
